@@ -1,0 +1,861 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarks=false,hypertexnames=false]{hyperref}
+\raggedbottom
+
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title[Exact Interval Threshold for Sets with Unique Overlap]{Exact Interval Threshold for Uniformly Distributed\\Prime-Product Sets with the Unique Overlap Property}
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+\subjclass[2020]{Primary 11B13; Secondary 05D15, 11A07, 11B75}
+\keywords{Difference sets, uniform distribution modulo primes, unique overlap property, disjoint translates, modular chain packing, Hall marriage theorem, arithmetic progressions on prime cyclic groups}
+
+\begin{document}
+
+\begin{abstract}
+Let $p$ and $q$ be distinct prime numbers, and for each integer $N \ge 0$ let $\mathcal{F}_{p, q}(N)$ denote the collection of all subsets $A \subseteq \{0, 1, \ldots, N\}$ such that $0 \in A$, $|A| = pq$, every residue class modulo $p$ contains $q$ elements of $A$, and every residue class modulo $q$ contains $p$ elements of $A$. A finite set $A \subseteq \mathbb{N}$ has the unique overlap property if there exist an integer $x \in \mathbb{Z}$ and a unique element $a_0 \in A$ such that $x - a \in A - A$ for every $a \in A \setminus \{a_0\}$, or equivalently (whenever $|A| \ge 2$) if there exist $x \in \mathbb{Z}$ and a unique shift $t \in \mathbb{Z}$ such that $x \in t + A$ and $(t + A) \cap A = \emptyset$. On June 25, 2023, Itay asked for the largest integer $N = N(p, q)$ such that every $A \in \mathcal{F}_{p, q}(N)$ has the unique overlap property.
+
+We determine $N(p, q)$ in closed form for all distinct prime numbers $p$ and $q$. Writing $r = \min(p, q)$ and $s = \max(p, q)$, we prove that $N(p, q) = 3s - 1$ when $r = 2$, $N(p, q) = 143$ when $(r, s) = (7, 13)$, $N(p, q) = (3r + 1)s/2 - 1$ when $r \ge 5$ and either $s = 3r - 2$ or $2s = 3r + 1$, and $N(p, q) = (3r + 1)s/2 - 2$ for all remaining distinct prime pairs. Furthermore, whenever $N \le N(p, q)$, every $A \in \mathcal{F}_{p, q}(N)$ admits a non-negative integer witness $x \in \mathbb{N}$, whereas for every $N \ge N(p, q) + 1$ there exists a set $A \in \mathcal{F}_{p, q}(N)$ for which no integer $x \in \mathbb{Z}$ yields a unique exceptional element. The proof combines residue-chain independence bounds, a zero-slack modular window rigidity theorem establishing the universal odd-prime lower bound $N(p, q) \ge (3p + 1)q/2 - 2$ for $3 \le p < q$, a punctured two-block counterexample engine governed by residue matchings in $\mathbb{Z}/p\mathbb{Z}$ and discharged via explicit algebraic puncture families together with Hall's marriage theorem and prime-circle arithmetic-progression occupancy certificates, a lockstep four-chain completion theorem explaining the exact $+1$ jump along both infinite families $q = 3p - 2$ and $2q = 3p + 1$, and a slack-one window plus residue-deficit analysis establishing the unique sporadic $+2$ threshold $N(7, 13) = 143$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Problem formulation and background}
+
+Throughout this paper, $\mathbb{N} = \{0, 1, 2, \ldots\}$ denotes the non-negative integers, and for integers $u, v \in \mathbb{Z}$ we write $[u, v] := \{z \in \mathbb{Z} : u \le z \le v\}$ (empty when $u > v$). For finite subsets $A \subseteq \mathbb{Z}$ and $t \in \mathbb{Z}$, set $A - A := \{b - c : b, c \in A\}$, $t + A := \{t + a : a \in A\}$, and
+\begin{equation}\tag{1.1}
+D_+(A) := \{d \in \mathbb{N} \setminus \{0\} : \text{there exists } a \in A \text{ with } a + d \in A\} = (A - A) \cap \{1, 2, \ldots\}.
+\end{equation}
+
+Given distinct primes $p, q$ and an integer $N \ge 0$, let $\mathcal{F}_{p, q}(N)$ denote the collection of all finite sets $A \subseteq [0, N] \cap \mathbb{N}$ such that $0 \in A$, $|A| = pq$, and $A$ is uniformly distributed modulo both $p$ and $q$:
+\begin{equation}\tag{1.2}
+|\{a \in A : a \equiv u \pmod{p}\}| = q \quad (0 \le u < p), \qquad |\{a \in A : a \equiv v \pmod{q}\}| = p \quad (0 \le v < q).
+\end{equation}
+
+Note that $\mathcal{F}_{p, q}(N)$ is non-empty if and only if $N \ge pq - 1$ (since $[0, pq - 1] \in \mathcal{F}_{p, q}(N)$ for all $N \ge pq - 1$). On June 25, 2023, Itay \cite{Itay2023} posed the MathOverflow problem \emph{Largest interval containing family of sets with an overlap property}, asking for the largest integer $N = N(p, q)$ such that every $A \in \mathcal{F}_{p, q}(N)$ possesses an integer $x \in \mathbb{Z}$ and a unique element $a_0 \in A$ satisfying $x - a \in A - A$ for every $a \in A \setminus \{a_0\}$. To illustrate $(p, q) = (2, 3)$, Itay \cite{Itay2023} exhibited $A = \{0, 4, 5, 9, 11, 16\} \in \mathcal{F}_{2, 3}(16)$, which has three elements in each residue class modulo $2$ ($\{0, 4, 16\}$ and $\{5, 9, 11\}$) and two in each residue class modulo $3$ ($\{0, 9\}$, $\{4, 16\}$, and $\{5, 11\}$), while $x = 7$ yields $7 - 0 = 16 - 9$, $7 - 5 = 11 - 9$, $7 - 9 = 9 - 11$, $7 - 11 = 0 - 4$, and $7 - 16 = 0 - 9$, with $7 - 4 = 3 \notin A - A$, so $a_0 = 4$ is the unique exceptional element. (In the two comments on \cite{Itay2023}, kodlu noted a single-element typo in the first version of the example, which Itay immediately amended to $\{0, 4, 5, 9, 11, 16\}$.)
+
+The simultaneous equidistribution condition (1.2) means precisely that both prime cyclotomic polynomials $\Phi_p(X)$ and $\Phi_q(X)$ divide the mask polynomial $A(X) = \sum_{a \in A} X^a$ of a set of size $pq$, a classical arithmetic structure central to the Coven--Meyerowitz theory of integer tilings by translates of a finite set \cite{CovenMeyerowitz1999}. Here it interacts directly with the set of disjoint translates of $A$: a shift $t \in \mathbb{Z}$ satisfies $(t + A) \cap A = \emptyset$ if and only if $t \notin A - A$, so $x \in \mathbb{Z}$ admits a unique $a_0 \in A$ with $x - a_0 \notin A - A$ (which, when $|A| \ge 2$, is equivalent to $a_0$ being the unique element with $x - a \in A - A$ for all $a \in A \setminus \{a_0\}$) if and only if $x$ is covered by a unique translate $t + A$ disjoint from $A$. Determining $N(p, q)$ measures the exact interval diameter at which two-modulus equidistribution ceases to force a singly covered point among the disjoint translates of $A$. In the main regime $5 \le p < q < 3p$, constructing minimal-diameter counterexamples reduces to matching a modulo-$q$ excess arc to a modulo-$p$ excess arc inside $[2, d - 2]$, which we resolve via explicit algebraic matchings combined with Hall's marriage theorem \cite{Hall1935} and uniform prime-circle occupancy bounds.
+
+Even for the smallest pair $(p, q) = (2, 3)$, the threshold is sharp: $\mathcal{F}_{2, 3}(8)$ consists of the seven sets $[0, 5]$, $\{0, 1, 2, 3, 4, 8\}$, $\{0, 1, 2, 3, 7, 8\}$, $\{0, 1, 2, 6, 7, 8\}$, $\{0, 1, 5, 6, 7, 8\}$, $\{0, 4, 5, 6, 7, 8\}$, as well as $\{0, 2, 3, 4, 7, 8\}$, each admitting a non-negative witness $x \in \mathbb{N}$ with unique $a_0 = 0$ (take $x = 3$ for $\{0, 1, 2, 6, 7, 8\}$ and $x = \max(A) + 1$ for the other six), whereas $\{0, 1, 2, 7, 8, 9\} \in \mathcal{F}_{2, 3}(9)$ misses $\{3, 4\}$ from $D_+(A)$ and defeats every $x \in \mathbb{Z}$. Hence $N(2, 3) = 8$.
+
+\subsection{Main theorems and regime structure}
+
+Across all distinct prime pairs $(p, q)$, the threshold $N(p, q)$ decomposes into four mutually exclusive arithmetic regimes.
+
+\begin{definition}
+For distinct primes $p$ and $q$, let $r = \min(p, q)$ and $s = \max(p, q)$. We call $(r, s)$ an \emph{exceptional plus-one pair} if $r \ge 5$ and either $s = 3r - 2$ (family $E_1$) or $2s = 3r + 1$ (family $E_2$), and we define
+\begin{equation}\tag{1.3}
+N(p, q) := \begin{cases} 3s - 1, & \text{if } r = 2, \\ 143, & \text{if } (r, s) = (7, 13), \\ \dfrac{(3r + 1)s}{2} - 1, & \text{if } r \ge 5 \text{ and } (s = 3r - 2 \text{ or } 2s = 3r + 1), \\[6pt] \dfrac{(3r + 1)s}{2} - 2, & \text{otherwise.} \end{cases}
+\end{equation}
+\end{definition}
+
+When $r$ is odd, $3r + 1$ is even, so $(3r + 1)s/2 \in \mathbb{N}$. Plainly $N(p, q) = N(q, p)$. Along family $E_1$ (whose prime pairs begin $(5, 13), (7, 19), (11, 31), (13, 37), (23, 67), (37, 109), \ldots$), $3r - 2$ is automatically odd and coprime to $3$ for every prime $r \ge 5$, so both residue classes $r \equiv 1, 2 \pmod{3}$ occur. Along family $E_2$ (whose prime pairs begin $(7, 11), (11, 17), (19, 29), (31, 47), (47, 71), (59, 89), \ldots$), requiring $s = (3r + 1)/2$ to be odd forces $r = 4m + 3$ and $s = 6m + 5$ with $m \ge 1$. For $r = 3$, the two lines contain $(3, 7)$ and $(3, 5)$, which are \emph{not} exceptional: $N(3, 5) = 23$ and $N(3, 7) = 33$ both follow the generic formula $5s - 2$. For $(r, s) = (7, 13)$, neither $s = 3r - 2$ nor $2s = 3r + 1$ holds, and $N(7, 13) = 143$ exceeds the generic baseline $(3 \cdot 7 + 1) \cdot 13 / 2 - 2 = 141$ by $+2$.
+
+\begin{theorem}[Exact interval threshold for all distinct primes]
+For all distinct prime numbers $p$ and $q$, the integer $N(p, q)$ in (1.3) is the greatest non-negative integer $N$ such that every $A \in \mathcal{F}_{p, q}(N)$ has the unique overlap property:
+\begin{enumerate}
+\item For every $0 \le N \le N(p, q)$ and every $A \in \mathcal{F}_{p, q}(N)$, there exist $x \in \mathbb{Z}$ and a unique $a_0 \in A$ such that $x - a \in A - A$ for every $a \in A \setminus \{a_0\}$.
+\item For every $N \ge N(p, q) + 1$, there exists $A \in \mathcal{F}_{p, q}(N)$ such that no $x \in \mathbb{Z}$ admits a unique $a_0 \in A$ with $x - a \in A - A$ for every $a \in A \setminus \{a_0\}$.
+\emph{Corollary 1.3 (Strengthened non-negative integer witness theorem).}\emph{ }For all distinct primes $p$ and $q$, $N(p, q)$ is the greatest non-negative integer $N$ such that every $A \in \mathcal{F}_{p, q}(N)$ admits a non-negative integer $x \in \mathbb{N}$ and a unique $a_0 \in A$ with $x - a \in A - A$ for all $a \in A \setminus \{a_0\}$.
+\emph{Proposition 1.4 (Disjoint-translate cover equivalence).}\emph{ }For every finite set $A \subseteq \mathbb{N}$ with $|A| \ge 2$, the unique overlap property holds if and only if there exist $x \in \mathbb{Z}$ and a unique shift $t \in \mathbb{Z}$ such that $x \in t + A$ and $(t + A) \cap A = \emptyset$. In particular, for all distinct primes $p$ and $q$, $N(p, q)$ is the greatest integer $N \ge 0$ such that every $A \in \mathcal{F}_{p, q}(N)$ has this unique disjoint-translate covering property.
+\end{enumerate}
+\end{theorem}
+
+The division into the generic value $(3p + 1)q/2 - 2$ (for ordered odd primes $3 \le p < q$), the $+1$ value $(3p + 1)q/2 - 1$, and the unique $+2$ value $N(7, 13) = 143$ is controlled by a single structural mechanism. At $N = (3p + 1)q/2 - 1$, omitting a contiguous gap interval $[d, d + g]$ with $2d = pq + s$ ($s \ge 1$ odd) and $g = (q - 3s)/2 \ge 1$ yields a punctured two-block set $A = ([0, d - 1] \setminus H) \cup [2d + g, 3d + g - 1]$ of size $pq$, where $H \subseteq [2, d - 2]$ has size $s$ and must simultaneously cancel the modulo-$q$ excess arc $E_q = [(q - s)/2, (q + s)/2 - 1]$ and the modulo-$p$ excess arc $E_p$ of length $s$. When $q > 3p$, taking $s = p$ removes every modulo-$p$ class once while removing $p$ consecutive classes modulo $q$, realized directly by the contiguous interval $H = [(q - p)/2, (q + p)/2 - 1]$. When $5 \le p < q < 3p$, the existence of $H$ requires $s \ge (q - p)/2$ together with $3s \le q - 2$:
+\begin{itemize}
+\item Along $E_1$ ($q = 3p - 2$), $(q - p)/2 = p - 1$ exceeds $(q - 2)/3 = p - 4/3$, so no odd $s$ exists at all; the reference union $B_0 = [0, d - 1] \cup [pq + (q - s)/2, N]$ has at most $q - 1$ elements congruent to $p - 1 \pmod{p}$.
+\item Along $E_2$ ($p = 4m + 3$, $q = 6m + 5$), $2q \equiv 1 \pmod{p}$ compresses the modulo-$p$ images of $kq + (3m + 2)$ (for the central excess residue $3m + 2 \in E_q$ and $0 \le k \le 2m + 1$) into a single half-interval disjoint from $2 E_p \bmod p$ whenever $(q - p)/2 \le s \le (q - 2)/3$, blocking every candidate $s$.
+\item At $(p, q) = (7, 13)$, the unique candidate $s = 3$ ($d = 47$) fails because the central residue $6 \in E_{13}$ has no representative in $[0, 46] \cup [96, 142]$ lying in the doubly covered classes $\{0, 1, 2\} \pmod{7}$. Increasing $N$ by $1$ to $143$ still admits no failure (neither at $s = 3$ nor for any other gap configuration), and the first counterexample appears at $N = 144$ with the non-contiguous missing differences $\{47, 49, 143\}$.
+\item For \emph{every} other prime pair $5 \le p < q < 3p$, a valid puncture $H$ exists at $N = (3p + 1)q/2 - 1$: directly by algebraic families when $q - p \in \{2, 4, 6\}$, $2q \in \{3p - 1, 3p - 5\}$, or $p \equiv 1 \pmod{4}$ with $(q - p)/2$ odd, by explicit table matchings for $22$ small pairs with $p \le 83$, and by Hall's marriage theorem \cite{Hall1935} in $\mathbb{Z}/p\mathbb{Z}$ for all remaining pairs.
+\end{itemize}
+
+\subsection{Formalization map}
+
+Every definition, auxiliary lemma, and theorem of this paper has been formally verified in {\normalfont\texttt{Mathoverflow449542.lean}} using only standard classical logic and quotient axioms. Table~\ref{tab:lean-map} lists all $18$ public declarations in namespace {\normalfont\texttt{Mathoverflow449542}} in strictly ascending line order.
+
+\begin{table}[htbp]
+\centering
+\caption{Public definitions and exported theorems in {\normalfont\texttt{Mathoverflow449542.lean}}.}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Declaration & Anchor & Paper reference \\
+\midrule
+{\normalfont\texttt{IsUniformPrimeSet}} & {\normalfont\texttt{\#L35}} & Admissible family $\mathcal{F}_{p, q}(N)$ in (1.2) \\
+{\normalfont\texttt{HasUniqueOverlapPoint}} & {\normalfont\texttt{\#L42}} & Unique overlap property ($x \in \mathbb{Z}$) \\
+{\normalfont\texttt{HasUniqueNatOverlapPoint}} & {\normalfont\texttt{\#L47}} & Strengthened property ($x \in \mathbb{N}$) \\
+{\normalfont\texttt{HasUniqueDisjointTranslateCover}} & {\normalfont\texttt{\#L53}} & Disjoint-translate cover property \\
+{\normalfont\texttt{IsExceptionalPlusOnePair}} & {\normalfont\texttt{\#L60}} & Definition~1.1 (families $E_1, E_2$) \\
+{\normalfont\texttt{maxOverlapInterval}} & {\normalfont\texttt{\#L64}} & Definition~1.1, formula (1.3) for $N(p, q)$ \\
+\midrule
+{\normalfont\texttt{hasUniqueOverlapPoint\_iff\_disjointTranslateCover}} & {\normalfont\texttt{\#L254}} & Proposition~1.4 and Lemma~2.1(3) \\
+{\normalfont\texttt{maxOverlapInterval\_comm}} & {\normalfont\texttt{\#L288}} & Symmetry $N(p, q) = N(q, p)$ \\
+{\normalfont\texttt{itay\_example\_unique\_overlap}} & {\normalfont\texttt{\#L304}} & Section~1.1 example $\{0, 4, 5, 9, 11, 16\}$ \\
+{\normalfont\texttt{even\_prime\_exact}} & {\normalfont\texttt{\#L825}} & Theorem~2.4 ($r = 2$) \\
+{\normalfont\texttt{odd\_prime\_universal\_lower}} & {\normalfont\texttt{\#L1787}} & Theorem~3.7 (universal odd lower bound) \\
+{\normalfont\texttt{three\_prime\_exact}} & {\normalfont\texttt{\#L2112}} & Theorem~4.1 ($r = 3$) \\
+{\normalfont\texttt{exceptional\_plus\_one\_exact}} & {\normalfont\texttt{\#L8074}} & Theorem~6.4 (families $E_1, E_2$, $+1$) \\
+{\normalfont\texttt{sporadic\_7\_13\_exact}} & {\normalfont\texttt{\#L8100}} & Theorem~7.1 ($\{p, q\} = \{7, 13\}$, $+2$) \\
+{\normalfont\texttt{generic\_odd\_prime\_exact}} & {\normalfont\texttt{\#L8112}} & Theorem~5.9 (generic odd pairs, $+0$) \\
+{\normalfont\texttt{mathoverflow\_449542}} & {\normalfont\texttt{\#L8184}} & Theorem~1.2 (main classification) \\
+{\normalfont\texttt{mathoverflow\_449542\_nat}} & {\normalfont\texttt{\#L8208}} & Corollary~1.3 ($x \in \mathbb{N}$ witnesses) \\
+{\normalfont\texttt{mathoverflow\_449542\_disjoint\_translate}} & {\normalfont\texttt{\#L8233}} & Proposition~1.4 (disjoint translates) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Defect Sets, Chain Capacity, and the Even-Prime Regime}
+
+\subsection{Defect-set reformulation and least missing difference}
+
+For a finite set $A \subseteq \mathbb{N}$ and $x \in \mathbb{Z}$, set $\Delta_A(x) := \{a \in A : x - a \notin A - A\}$. Because $A - A$ is symmetric and contains $0$ whenever $A \ne \emptyset$, an integer $z \in \mathbb{Z}$ lies in $A - A$ if and only if $z = 0$ (with $A \ne \emptyset$) or $|z| \in D_+(A)$; if $A \subseteq [0, M]$, then $|z| > M$ implies $z \notin A - A$.
+
+\begin{lemma}[Defect-set characterizations and Proposition 1.4]
+Let $A \subseteq \mathbb{N}$ be finite with $|A| \ge 2$.
+\begin{enumerate}
+\item For fixed $x \in \mathbb{Z}$, there exists a unique $a_0 \in A$ such that $x - a \in A - A$ for all $a \in A \setminus \{a_0\}$ if and only if $|\Delta_A(x)| = 1$.
+\item In particular, $A$ satisfies the strengthened unique overlap property (with $x \in \mathbb{N}$) whenever there exist $x \in \mathbb{N}$ and $a_0 \in A$ with $x - a_0 \notin A - A$ and $x - a \in A - A$ for all $a \in A \setminus \{a_0\}$, whereas $A$ fails the unique overlap property (for all $x \in \mathbb{Z}$) if for every $x \in \mathbb{Z}$ either $\Delta_A(x) = \emptyset$ or there exist $a_1 < a_2$ in $A$ with $x - a_1, x - a_2 \notin A - A$.
+\item For every $x \in \mathbb{Z}$, the map $a_0 \mapsto t = x - a_0$ is a bijection from $\Delta_A(x)$ onto $\{t \in \mathbb{Z} : x \in t + A \text{ and } (t + A) \cap A = \emptyset\}$; hence Proposition 1.4 follows from Theorem 1.2 (since $|A| = pq \ge 6 \ge 2$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $a_0 \in A$ is unique with $x - a \in A - A$ for all $a \in A \setminus \{a_0\}$, then $\Delta_A(x) \subseteq \{a_0\}$, and if $x - a_0 \in A - A$ then any $a_1 \in A \setminus \{a_0\}$ (existing since $|A| \ge 2$) also works, contradicting uniqueness; thus $\Delta_A(x) = \{a_0\}$. Conversely, $\Delta_A(x) = \{a_0\}$ directly makes $a_0$ the unique witness. Claim (2) is immediate, and for (3) the relation $x \in t + A$ uniquely determines $a_0 = x - t \in A$, while $(t + A) \cap A = \emptyset$ is equivalent to $t = x - a_0 \notin A - A$.
+\end{proof}
+
+\begin{lemma}[Least missing positive difference]
+Let $A \subseteq [0, M]$ be a finite set with $0 \in A$ that fails the strengthened unique overlap property. Then there exists $d_1 \in \mathbb{N}$ such that $1 \le d_1$, $2d_1 \le M$, $d_1 \notin D_+(A)$, and $[1, d_1 - 1] \subseteq D_+(A)$.
+\end{lemma}
+
+\begin{proof}
+If $[1, M] \subseteq D_+(A)$, then taking $x = M + 1 \in \mathbb{N}$ and $a_0 = 0 \in A$ gives $M + 1 - 0 = M + 1 \notin A - A$ and $1 \le M + 1 - a \le M$ (hence $M + 1 - a \in D_+(A)$) for all $a \in A \setminus \{0\}$, a contradiction. Thus the least $d_1 \in [1, M] \setminus D_+(A)$ exists and satisfies $[1, d_1 - 1] \subseteq D_+(A)$. If $2d_1 > M$, choose $x = d_1 \in \mathbb{N}$ and $a_0 = 0$: we have $d_1 \notin A - A$, while for every $a \in A \setminus \{0\}$ we have $a \ne d_1$ (as $0 \in A$ and $d_1 \notin D_+(A)$) and $1 \le |d_1 - a| \le \max(d_1 - 1, M - d_1) \le d_1 - 1$, so $d_1 - a \in A - A$, again a contradiction. Hence $2d_1 \le M$.
+\end{proof}
+
+\subsection{Difference-free capacity and three-chains}
+
+\begin{lemma}[Exact $d$-difference-free capacity]
+Let $d \ge 1$ and $m \ge 0$ be integers, and put $u := \lfloor m / (2d) \rfloor$ and $v := m \bmod (2d)$. Every finite set $A \subseteq [0, m - 1]$ with $d \notin D_+(A)$ satisfies
+\begin{equation}\tag{2.1}
+|A| \le u d + \min(v, d) = \min\bigl(m - u d,\ (u + 1)d\bigr).
+\end{equation}
+By translation invariance, $|A \cap [L, L + m - 1]| \le \min(m - u d, (u + 1)d)$ for every $A \subseteq \mathbb{N}$ with $d \notin D_+(A)$ and every $L \ge 0$. Moreover, for every $r \in \mathbb{N}$, the three-chain $C_r = \{r, r + d, r + 2d\}$ satisfies $|A \cap C_r| \le 2$, with equality if and only if $r \in A$, $r + d \notin A$, and $r + 2d \in A$.
+\end{lemma}
+
+\begin{proof}
+We induct on $u$. If $u = 0$, then $m = v < 2d$: clearly $|A| \le m$, and the map $a \mapsto a \bmod d$ maps $A$ injectively into $[0, d - 1]$ (since two distinct integers in $[0, 2d - 1]$ congruent modulo $d$ differ by $d$), giving $|A| \le d$, hence $|A| \le \min(v, d)$. If $u \ge 1$, split $A$ into $A \cap [0, 2d - 1]$ (of size at most $d$ by the same modulo-$d$ injection) and $A \cap [2d, m - 1]$ (whose shift by $-2d$ lies in $[0, m - 2d - 1]$ and has size at most $(u - 1)d + \min(v, d)$ by induction), giving $|A| \le u d + \min(v, d) = \min(2ud + v - ud, (u + 1)d) = \min(m - ud, (u + 1)d)$. On $C_r = \{r, r + d, r + 2d\}$, if $r + d \in A$ then $r, r + 2d \notin A$ so $|A \cap C_r| = 1$; if $r + d \notin A$ then $A \cap C_r \subseteq \{r, r + 2d\}$ has size at most $2$, with equality forcing $r, r + 2d \in A$.
+\end{proof}
+
+\subsection{Proof of the even-prime classification}
+
+\begin{theorem}[{\normalfont\texttt{even\_prime\_exact}}]
+For every prime $q \ne 2$, $N(2, q) = 3q - 1$, and every $A \in \mathcal{F}_{2, q}(3q - 1)$ has a non-negative integer witness $x \in \mathbb{N}$.
+\end{theorem}
+
+\begin{proof}
+Since $q$ is prime and $q \ne 2$, $q \ge 3$ is odd.
+
+\emph{Lower bound.} Suppose $A \in \mathcal{F}_{2, q}(3q - 1)$ fails the strengthened unique overlap property. By Lemma 2.2 with $M = 3q - 1$, there exists $d \ge 1$ with $2d \le 3q - 1$ and $d \notin D_+(A)$. Apply (2.1) with $m = 3q$ and $u = \lfloor 3q / (2d) \rfloor$, so $2q = |A| \le \min(3q - u d, (u + 1)d)$. If $u = 0$ then $3q < 2d$, contradicting $2d \le 3q - 1$. If $u = 1$ then $2q \le 3q - d$ and $2q \le 2d$, forcing $d = q$. If $u \ge 2$, then $u d \le 3q - 2q = q$, while $(u + 1)d \ge 2q$, giving $d = (u + 1)d - u d \ge q$ and hence $u d \ge 2q > q$, impossible. Thus $d = q$.
+
+Now partition $[0, 3q - 1]$ into the $q$ three-chains $C_r = \{r, r + q, r + 2q\}$ ($0 \le r < q$). By Lemma 2.3, $|A \cap C_r| \le 2$ for each $r$, while $\sum_{r = 0}^{q - 1} |A \cap C_r| = |A| = 2q$. Hence $|A \cap C_r| = 2$ for every $0 \le r < q$, so Lemma 2.3 forces $r \in A$ and $r + 2q \in A$ for all $0 \le r < q$. Let $E_1 := \{r \in [0, q - 1] : r \text{ even}\}$ and $E_2 := \{r + 2q : r \in E_1\}$. Since $q$ is odd, $|E_1| = |E_2| = (q + 1)/2$, while $E_1$ and $E_2$ are disjoint subsets of $\{a \in A : a \equiv 0 \pmod{2}\}$, yielding $q + 1 \le q$, a contradiction.
+
+\emph{Upper bound.} Set $A := [0, q - 1] \cup [2q + 1, 3q] \subseteq [0, 3q]$. Clearly $0 \in A$ and $|A| = q + q = 2q$. Each block consists of $q$ consecutive integers, contributing $1$ element to every residue class modulo $q$ (total $2$). Since $q$ is odd and $2q + 1$ is odd, $[0, q - 1]$ contains $(q + 1)/2$ even and $(q - 1)/2$ odd integers while $[2q + 1, 3q] = (2q + 1) + [0, q - 1]$ swaps the two counts, contributing $q$ to each class modulo $2$. Thus $A \in \mathcal{F}_{2, q}(3q)$. Next, $D_+(A) = [1, q - 1] \cup [q + 2, 3q]$: intra-block differences lie in $[1, q - 1]$ and are realized as $t - 0$; cross-block differences lie in $[(2q + 1) - (q - 1), 3q - 0] = [q + 2, 3q]$, realized as $(2q + 1) - (2q + 1 - t)$ for $q + 2 \le t \le 2q$ and as $t - 0$ for $2q + 1 \le t \le 3q$. Therefore the non-negative integers outside $A - A$ are precisely $\{q, q + 1\} \cup [3q + 1, \infty)$. For every $x \in \mathbb{Z}$, either $\Delta_A(x) = \emptyset$ (when $x \in [0, q - 1] \cup [2q + 1, 3q]$) or $\Delta_A(x)$ contains two distinct elements of $A$: $(3q - 1, 3q)$ for $x \le -2$; $(q - 1, 3q)$ for $x \in \{-1, 2q\}$; $(0, 2q + 1)$ for $x \in \{q, 3q + 1\}$; $(x - q - 1, x - q)$ for $x \in [q + 1, 2q - 1] \cup [3q + 2, 4q - 1]$; $(0, 3q)$ for $x \in \{4q, 4q + 1\}$; and $(0, 1)$ for $x \ge 4q + 2$. By Lemma 2.1(2), $A$ fails the unique overlap property.
+\end{proof}
+
+\section{The Universal Odd-Prime Lower Bound}
+
+Throughout this section, let $3 \le p < q$ be odd integers. We prove that every $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 2)$ has the strengthened unique overlap property with $x \in \mathbb{N}$, while developing three reusable tools---missing-difference localization, modular window $W_d$ rigidity, and the large-gap floor plus middle-band clearing lemma---in the generality needed for Sections 6 and 7.
+
+\subsection{Missing-difference localization and window $W_d$ rigidity}
+
+\begin{lemma}[Odd-prime gap split]
+Let $3 \le p < q$ be odd integers, and let $M \ge 1$ satisfy $(3p + 1)q/2 - 2 \le M \le (3p + 1)q/2 - 1$, with $M = 5q - 2$ when $p = 3$. For every $A \subseteq [0, M]$ with $|A| = pq$ and every $d \in [1, M] \setminus D_+(A)$, either
+\begin{equation}\tag{3.1}
+\frac{pq + 1}{2} \le d \le M + 1 - pq \qquad \text{or} \qquad d \ge pq.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $m = M + 1$ and $u = \lfloor m / (2d) \rfloor$, so Lemma 2.3 gives $pq \le m - u d$ and $pq \le (u + 1)d$. If $u = 0$, the second inequality yields $d \ge pq$. If $u = 1$, the two inequalities read $d \le m - pq$ and $2d \ge pq$, whence $d \ge (pq + 1)/2$ since $pq$ is odd. Suppose $u \ge 2$. Then $u d \le m - pq$ and $(u + 1)d \ge pq$. If $u \ge 3$, then $3pq \le 3(u + 1)d \le 4 u d \le 4(m - pq)$, so $7pq \le 4m \le 2(3p + 1)q$, giving $(p - 2)q \le 0$, absurd. Thus $u = 2$, so $2d \le m - pq$ and $3d \ge pq$, forcing $2pq \le 3(m - pq)$, i.e., $5pq \le 3m$. If $p \ge 5$, then $2m \le (3p + 1)q$ yields $10pq \le 3(3p + 1)q = (9p + 3)q$, contradicting $p \ge 5$. If $p = 3$, then $m = 5q - 1$, giving $15q \le 15q - 3$, absurd.
+\end{proof}
+
+\begin{proposition}[Zero-slack window $W_d$ rigidity]
+Let $3 \le p < q$ be odd integers, let $\delta \in \{0, 1\}$, let $N = (3p + 1)q/2 - 2 + \delta$, and let $d$ satisfy $(pq + 1)/2 \le d < (p + 1)q/2$. Set $a := (p + 1)q/2 - d$, so $1 \le a \le (q - 1)/2$. If $A \subseteq [0, N]$ satisfies $|\{x \in A : x \equiv r \pmod{q}\}| = p$ for all $0 \le r < q$ and $d \notin D_+(A)$, then:
+\begin{enumerate}
+\item $kq + t \in A$ for all $p + 1 \le k \le (3p - 1)/2$ and $0 \le t < a$;
+\item $kq + (q - a + t) \in A$ for all $0 \le k \le (p - 3)/2$ and $0 \le t < a$;
+\item when $\delta = 0$, $pq + (a - 1) \in A$;
+\item for every $0 \le k \le p$ and $0 \le t < a$ (excluding $(k, t) = (p, a - 1)$ when $\delta = 0$), exactly one of $kq + t$ and $kq + t + d = (k + (p - 1)/2)q + (q - a + t)$ belongs to $A$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Define $W_d := \{n \in [0, N] : n \bmod q < a \text{ or } n \bmod q \ge q - a\}$. Since $2a \le q - 1 < q$, the intervals $[0, a - 1]$ and $[q - a, q - 1]$ are disjoint in $[0, q - 1]$, so $|A \cap W_d| = 2a \cdot p = 2pa$. Observe that for every $k, t \in \mathbb{N}$,
+\begin{equation}\tag{3.2}
+(kq + t) + d = kq + t + \frac{p + 1}{2}q - a = \Bigl(k + \frac{p - 1}{2}\Bigr)q + (q - a + t).
+\end{equation}
+
+Let $S_1$, $S_2$, and $S_3$ be the singleton sets specified in (1), (2), and (3) (with $S_3 = \emptyset$ when $\delta = 1$), put $S := S_1 \cup S_2 \cup S_3$, and let $P := \{kq + t : 0 \le k \le p,\ 0 \le t < a\} \setminus (\text{if }\delta = 0\text{ then }\{pq + (a - 1)\}\text{ else }\emptyset)$. Because $N = \frac{3p - 1}{2}q + (q - 2 + \delta)$, every $n = kq + r \in W_d$ has $0 \le k \le (3p - 1)/2$ (with $r \le q - 2$ when $k = (3p - 1)/2$ and $\delta = 0$): if $r < a$, then $n \in P \cup S_3$ for $k \le p$ and $n \in S_1$ for $k \ge p + 1$; if $r \ge q - a$, putting $t = r - (q - a) \in [0, a - 1]$ gives $n \in S_2$ for $k \le (p - 3)/2$ and $n = (k - (p - 1)/2)q + t + d \in P + d$ for $k \ge (p - 1)/2$ (using (3.2)). Comparing quotients and remainders modulo $q$ shows that $S_1$, $S_2$, $S_3$, $P$, and $P + d$ are pairwise disjoint, with $|S| = \frac{p - 1}{2}a + \frac{p - 1}{2}a + \mathbf{1}_{\delta = 0} = (p - 1)a + \mathbf{1}_{\delta = 0}$ and $|P| = (p + 1)a - \mathbf{1}_{\delta = 0}$. Since $d \notin D_+(A)$, $|A \cap \{u, u + d\}| \le 1$ for every $u \in P$, and hence
+\begin{equation}\tag{3.3}
+2pa = |A \cap W_d| \le \sum_{x \in S} |A \cap \{x\}| + \sum_{u \in P} |A \cap \{u, u + d\}| \le |S| + |P| = 2pa.
+\end{equation}
+
+Therefore every summand in (3.3) attains $1$, which gives $S \subseteq A$ and $|A \cap \{u, u + d\}| = 1$ for all $u \in P$, proving (1)--(4).
+\end{proof}
+
+\begin{lemma}[No two middle gaps at $\delta = 0$]
+Let $3 \le p < q$ be odd integers and $N = (3p + 1)q/2 - 2$. No set $A \subseteq [0, N]$ that has $p$ elements in every residue class modulo $q$ can simultaneously omit two differences $d_1 < g$ with $(pq + 1)/2 \le d_1 < g < (p + 1)q/2$.
+\end{lemma}
+
+\begin{proof}
+Suppose $d_1, g \notin D_+(A)$. Set $a_1 := (p + 1)q/2 - d_1$, $a_2 := (p + 1)q/2 - g$, and $J := g - d_1$, so $J \ge 1$, $a_2 \ge 1$, and $a_1 = a_2 + J$. Apply Proposition 3.2 with $\delta = 0$ to both $d_1$ and $g$.
+
+First, for every $t \in [0, a_2 - 1]$ with $pq + t \in A$ and $t \ge J$, we have $pq + (t - J) + g = pq + t + d_1 \notin A$ (as $d_1 \notin D_+(A)$), so Proposition 3.2(4) for $g$ at $(p, t - J)$ (note $t - J < a_2 - 1$) forces $pq + (t - J) \in A$. Descending by $J$ from $pq + (a_2 - 1) \in A$ (Proposition 3.2(3) for $g$) gives $pq + r_0 \in A$, where $r_0 := (a_2 - 1) \bmod J$ obeys $0 \le r_0 < \min(J, a_2)$.
+
+Second, put $t_1 := r_0 + a_2 < J + a_2 = a_1$. Since $\frac{p - 1}{2}q + t_1 + g = pq + r_0 \in A$ and $g \notin D_+(A)$, we have $\frac{p - 1}{2}q + t_1 \notin A$. Whenever $t \in [0, a_1 - 1]$ obeys $\frac{p - 1}{2}q + t \notin A$ and $t \ge J$, Proposition 3.2(4) for $d_1$ at $((p - 1)/2, t)$ forces $\frac{p - 1}{2}q + t + d_1 \in A$, and since $\frac{p - 1}{2}q + (t - J) + g = \frac{p - 1}{2}q + t + d_1$ and $g \notin D_+(A)$, we deduce $\frac{p - 1}{2}q + (t - J) \notin A$. Descending by $J$ from $t_1$ yields $\frac{p - 1}{2}q + t_* \notin A$, where $t_* := t_1 \bmod J < J$. By Proposition 3.2(4) for $d_1$ at $((p - 1)/2, t_*)$, $\frac{p - 1}{2}q + t_* + d_1 \in A$. On the other hand, since $t_* + a_2 < J + a_2 = a_1$, Proposition 3.2(2) for $d_1$ at $k = (p - 3)/2$ gives $w := \frac{p - 3}{2}q + (q - a_1 + t_* + a_2) \in A$. Direct addition gives $w + g = \frac{p - 1}{2}q + t_* + d_1 \in A$, contradicting $g \notin D_+(A)$.
+\end{proof}
+
+\subsection{Large-gap floor, middle-band clearing, and proof of the universal lower bound}
+
+\begin{lemma}[Universal large-gap floor]
+Let $A \subseteq [0, M]$ satisfy $d \notin D_+(A)$ and $k \notin D_+(A)$, where $1 \le d$, $2d < M + 1 < 4d$, $|A| \le k \le M$, and $2d + (M + 1) < 3|A|$. Then
+\begin{equation}\tag{3.4}
+2|A| + 2d \le k + (M + 1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $\mu(x) := 1 - \mathbf{1}_A(x)$ for $x \in [0, M]$, so $\sum_{x = 0}^{M} \mu(x) = M + 1 - |A|$, and $\mu(x) + \mu(x + d) \ge 1$ and $\mu(x) + \mu(x + k) \ge 1$ for all $x \in \mathbb{N}$. Put $L := M + 1 - k \in [1, M + 1 - |A|]$.
+
+Suppose first that $2d \le k$, so $L = M + 1 - k \le M + 1 - 2d < 2d \le k$. Consider the three non-negative inequalities
+\[
+\begin{aligned}
+&\sum_{x = 0}^{L - 1} \bigl(\mu(x) + \mu(x + k)\bigr) \ge L, \qquad \sum_{x = 0}^{d - 1} \bigl(\mu(x) + \mu(x + d)\bigr) \ge d, \\
+&\sum_{x = M + 1 - 2d}^{M - d} \bigl(\mu(x) + \mu(x + d)\bigr) \ge d.
+\end{aligned}
+\]
+
+Their three supports in $[0, M]$ are $U_1 = [0, L - 1] \cup [k, M]$ (disjoint since $L < k$), $U_2 = [0, 2d - 1]$, and $U_3 = [M + 1 - 2d, M]$ (noting $M + 1 - 2d < 2d$ since $M + 1 < 4d$), each with multiplicity $1$. Because $L \le M + 1 - 2d$ and $2d \le k$, the intersection $U_1 \cap U_2 \cap U_3$ is empty, so every $z \in [0, M]$ appears at most twice when the three sums are added. Hence $2(M + 1 - |A|) \ge L + 2d = M + 1 - k + 2d$, which rearranges to (3.4).
+
+Suppose now that $k < 2d$. We show that this contradicts $2d + (M + 1) < 3|A|$. Note that $3k \ge 3|A| > 2d + (M + 1) > k + (M + 1)$, so $2k > M + 1$, i.e., $L < k$. Decompose $[0, M]$ into residue chains $C_r = \{r + jd : j \ge 0,\ r + jd \le M\}$ ($0 \le r < d$), and put $\alpha_r := |A \cap C_r|$.
+\begin{itemize}
+\item If $2d < M + 1 \le 3d$, put $T := M + 1 - 2d \in [1, d]$. Then $C_r$ is a three-chain for $0 \le r < T$ (with $\alpha_r \le 2$, and $\alpha_r = 2$ forcing $r, r + 2d \in A$ by Lemma 2.3) and a two-chain for $T \le r < d$ (with $\alpha_r \le 1$). Thus $S := \{r \in [0, T - 1] : \alpha_r = 2\}$ obeys $|S| \ge |A| - d$ and $S \subseteq A \cap [0, L - 1]$ (as $T = M + 1 - 2d < M + 1 - k = L$). For every $r \in S$, we have $r + 2d \in A$ and $r + 2d \ge 2d > k$, so $r + 2d - k \in [0, L - 1] \setminus A$ (as $k \notin D_+(A)$). Hence $S$ and $S + (2d - k)$ are disjoint subsets of $[0, L - 1]$, yielding $2(|A| - d) \le 2|S| \le L = M + 1 - k$. Since $|A| \le k$, it follows that $3|A| \le 2|A| + k \le 2d + (M + 1)$, a contradiction.
+\item If $3d < M + 1 < 4d$, put $F := M + 1 - 3d \in [1, d - 1]$. Then $C_r$ is a four-chain for $0 \le r < F$ and a three-chain for $F \le r < d$, so $\alpha_r \le 2$ for all $0 \le r < d$. Note that $L = M + 1 - k > 3d - 2d = d$ and $L < M + 1 - (2d + M + 1)/3 = \frac{2}{3}(M + 1 - d) < 2d$, so $[L, 2d - 1] \subseteq [d + F, 2d - 1]$ (as $L = M + 1 - k > M + 1 - 2d = d + F$). Put $b := |A \cap [L, 2d - 1]|$. For every $z \in A \cap [L, 2d - 1]$, the index $r = z - d$ lies in $[F, d - 1]$, so $C_r = \{r, r + d, r + 2d\}$ is a three-chain containing its middle vertex $z = r + d$, forcing $\alpha_r = 1$; consequently $|A| \le 2d - b$. On the other hand, $X' := A \cap [0, L - 1]$ and $Y := \{z - k : z \in A \cap [2d, M]\}$ are disjoint subsets of $[0, L - 1]$ (since $k < 2d$ and $k \notin D_+(A)$), so $|A| = |X'| + b + |Y| \le L + b$. Adding the two inequalities yields $2|A| \le L + 2d = M + 1 - k + 2d$, and $|A| \le k$ again forces $3|A| \le 2d + (M + 1)$, a contradiction.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Middle-band step propagation]
+Let $A \subseteq [0, M]$ satisfy $0 \in A$ and fail the strengthened unique overlap property. Suppose $1 \le d_1 \le d_2$, $d_2 \notin D_+(A)$, and $[1, k_{\min} - 1] \setminus D_+(A) \subseteq [d_1, d_2]$, and set $\Delta := d_2 - d_1$.
+\begin{enumerate}
+\item (Upward step.) For every $z \in A$ with $M + 1 \le z + d_1 + d_2$ and $z + d_2 < k_{\min}$, there exists $z' \in A$ such that $z < z' \le z + \Delta$.
+\item (Downward step.) For every $z \in A$ with $d_2 \le z < d_1 + d_2$ and $M + 1 \le z - d_2 + k_{\min}$, there exists $z' \in A$ such that $z - \Delta \le z' < z$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Lemma 2.1(2) applied to $x \in \mathbb{N}$ and $a_0 = z \in A$, whenever $|x - z| = d_2 \notin D_+(A)$ there exists $z' \in A \setminus \{z\}$ such that $w := |x - z'| \ge 1$ satisfies $w \notin D_+(A)$. In (1), take $x = z + d_2 \in \mathbb{N}$. If $z' > x$, then $1 \le w = z' - z - d_2 \le M - z - d_2 < d_1 \le k_{\min}$, contradicting $w \in [d_1, d_2]$; hence $z' < x$, so $1 \le w = z + d_2 - z' \le z + d_2 < k_{\min}$, giving $d_1 \le z + d_2 - z' \le d_2$ and (since $z' \ne z$) $z < z' \le z + \Delta$. In (2), take $x = z - d_2 \in \mathbb{N}$. If $z' < x$, then $1 \le w = z - d_2 - z' \le z - d_2 < d_1 \le k_{\min}$ (using $d_1 \le M + 1 - (z - d_2) \le k_{\min}$), impossible; hence $z' > x$, so $1 \le w = z' - (z - d_2) \le M - (z - d_2) < k_{\min}$, giving $d_1 \le z' - z + d_2 \le d_2$ and (since $z' \ne z$) $z - \Delta \le z' < z$.
+\end{proof}
+
+Setting $d_1 = d_2$ ($\Delta = 0$) makes both inequalities $z < z' \le z$ and $z \le z' < z$ contradictory, while for $\Delta \ge 1$ an $A$-free barrier of length $\Delta$ blocks both monotone steps:
+
+\begin{corollary}[Singleton and $\Delta$-barrier middle-band clearing]
+Let $A \subseteq [0, M]$ satisfy $0 \in A$ and fail the strengthened unique overlap property, and let $1 \le d_1 \le d_2$ obey $d_2 \notin D_+(A)$ and $[1, k_{\min} - 1] \setminus D_+(A) \subseteq [d_1, d_2]$.
+\begin{enumerate}
+\item If $d_1 = d_2$, $2d_1 \le k_{\min}$, and $2d_1 + M + 1 \le 2 k_{\min}$, then $A \cap [M + 1 - 2d_1, 2d_1 - 1] = \emptyset$.
+\item If $\Delta := d_2 - d_1 \ge 1$ and there exists $z_0 \in \mathbb{N}$ such that $d_2 \le z_0$, $d_2 + M + 1 \le z_0 + \Delta + k_{\min}$, $z_0 + d_2 \le k_{\min}$, and $A \cap [z_0, z_0 + \Delta - 1] = \emptyset$, then $A \cap [M + 1 - d_1 - d_2, d_1 + d_2 - 1] = \emptyset$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For (1), take any $z \in A$ with $M + 1 - 2d_1 \le z < 2d_1$. If $z + d_1 < k_{\min}$, the upward step of Lemma 3.5 gives a contradiction ($\Delta = 0$); if $z + d_1 \ge k_{\min}$, then $z \ge k_{\min} - d_1 \ge d_1$ and $z - d_1 + k_{\min} = z + d_1 + k_{\min} - 2d_1 \ge 2k_{\min} - 2d_1 \ge M + 1$, so the downward step gives a contradiction.
+
+For (2), take any $z \in A$ with $M + 1 - d_1 - d_2 \le z < d_1 + d_2$. If $z < z_0$, choose the largest such $z \in A \cap [M + 1 - d_1 - d_2, z_0 - 1]$: since $z + d_2 < z_0 + d_2 \le k_{\min}$, the upward step of Lemma 3.5 yields $z' \in A$ with $z < z' \le z + \Delta \le z_0 - 1 + \Delta$; by maximality of $z$ we must have $z' \ge z_0$, putting $z' \in A \cap [z_0, z_0 + \Delta - 1]$, a contradiction. Since $A \cap [z_0, z_0 + \Delta - 1] = \emptyset$, the only remaining case is $z \ge z_0 + \Delta$. Choose the least $z \in A \cap [z_0 + \Delta, d_1 + d_2 - 1]$: since $z \ge z_0 + \Delta > d_2$ and $z - d_2 + k_{\min} \ge z_0 + \Delta + k_{\min} - d_2 \ge M + 1$, the downward step of Lemma 3.5 yields $z' \in A$ with $z_0 \le z - \Delta \le z' < z$; by minimality of $z$ we must have $z' < z_0 + \Delta$, again putting $z' \in A \cap [z_0, z_0 + \Delta - 1]$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Universal odd-prime lower bound; {\normalfont\texttt{odd\_prime\_universal\_lower}}]
+For all distinct odd primes $3 \le p < q$ and every $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 2)$, $A$ satisfies the strengthened unique overlap property with a witness $x \in \mathbb{N}$.
+\end{theorem}
+
+\begin{proof}
+Set $N := (3p + 1)q/2 - 2$, and suppose for contradiction that $A \in \mathcal{F}_{p, q}(N)$ fails the strengthened unique overlap property. By Lemma 2.2, there exists $d_1 \ge 1$ with $2d_1 \le N$, $d_1 \notin D_+(A)$, and $[1, d_1 - 1] \subseteq D_+(A)$. Since $2pq > (3p + 1)q/2 - 2 = N$ (as $4p > 3p + 1$ for $p \ge 3$), Lemma 3.1 forces $(pq + 1)/2 \le d_1 \le N + 1 - pq = (p + 1)q/2 - 1$. Put $k_{\min} := 2pq + 2d_1 - (N + 1)$.
+
+We claim that $[1, k_{\min} - 1] \setminus D_+(A) = \{d_1\}$. Let $u \in [1, k_{\min} - 1] \setminus D_+(A)$. Since $2d_1 \le (p + 1)q - 2$, we have $k_{\min} \le 2pq + (p + 1)q - 2 - ((3p + 1)q/2 - 1) = (3p + 1)q/2 - 1 = N + 1$, so $u \le N$. Clearly $u \ge d_1$ by minimality of $d_1$. If $u > d_1$, Lemma 3.1 gives either $(pq + 1)/2 \le u < (p + 1)q/2$ (contradicting Lemma 3.3 applied to $d_1 < u$) or $u \ge pq$; in the latter case, Lemma 3.4 applies to $(d_1, u)$ (since $2d_1 < N + 1 < 2pq < 4d_1$ and $2d_1 + (N + 1) < (p + 1)q + (3p + 1)q/2 = (5p + 3)q/2 \le 3pq$ for $p \ge 3$), yielding $u \ge 2pq + 2d_1 - (N + 1) = k_{\min}$, a contradiction.
+
+Next we verify the two inequalities of Corollary 3.6(1): since $N + 1 < 2pq$, we have $k_{\min} = 2pq + 2d_1 - (N + 1) > 2d_1$; and $2k_{\min} - (2d_1 + N + 1) = 4pq + 2d_1 - 3(N + 1) > 4pq + pq - \frac{3(3p + 1)}{2}q = \frac{p - 3}{2}q \ge 0$ (as $p \ge 3$). Hence Corollary 3.6(1) implies $A \cap [N + 1 - 2d_1, 2d_1 - 1] = \emptyset$. Because $d_1 \le (p + 1)q/2 - 1$ and $2d_1 \ge pq + 1$, we have $N + 1 - 2d_1 = \frac{3p + 1}{2}q - 1 - 2d_1 \le \frac{p + 1}{2}q - 2 = \frac{p - 1}{2}q + (q - 2)$ and $2d_1 - 1 \ge pq$. Thus the forbidden band $[N + 1 - 2d_1, 2d_1 - 1]$ contains $kq + (q - 1)$ for every $\frac{p - 1}{2} \le k \le p - 1$. Meanwhile, $\frac{3p - 1}{2}q + (q - 1) = \frac{3p + 1}{2}q - 1 = N + 1 > N$, so every element of $A$ congruent to $q - 1 \pmod{q}$ must have the form $kq + (q - 1)$ with $k \in [0, (p - 3)/2] \cup [p, (3p - 3)/2]$. The number of such quotients $k$ is $\frac{p - 1}{2} + \frac{p - 1}{2} = p - 1 < p$, contradicting equidistribution of $A$ modulo $q$.
+\end{proof}
+
+\section{The $p = 3$ Regime and the Punctured Two-Block Counterexample Engine}
+
+\subsection{Exact threshold for $p = 3$}
+
+\begin{theorem}[{\normalfont\texttt{three\_prime\_exact}}]
+For every prime $q \ge 5$, $N(3, q) = 5q - 2$, with non-negative integer witnesses $x \in \mathbb{N}$ at $N = 5q - 2$.
+\end{theorem}
+
+\begin{proof}
+The lower bound is the case $p = 3$ of Theorem 3.7 since $(3 \cdot 3 + 1)q/2 - 2 = 5q - 2$. For the upper bound at $N = 5q - 1$, set
+\begin{equation}\tag{4.1}
+A := [0, q - 1] \cup [2q, 3q - 1] \cup [4q, 5q - 1] \subseteq [0, 5q - 1].
+\end{equation}
+
+The three blocks are disjoint of size $q$, so $0 \in A$, $|A| = 3q$, and each residue class modulo $q$ meets each block once (total $3$). Because $q \ge 5$ is prime, $q \equiv 1$ or $2 \pmod{3}$, so $\{0, 2q, 4q\} \equiv \{0, 1, 2\} \pmod{3}$; writing $q = 3u + v$ ($v \in \{1, 2\}$), every residue class $r \in \{0, 1, 2\}$ receives $u + 1$ elements from $v$ of the three blocks and $u$ elements from the remaining $3 - v$ blocks, totaling $3u + v = q$. Thus $A \in \mathcal{F}_{3, q}(5q - 1)$. Moreover, $D_+(A) = [1, 5q - 1] \setminus \{q, 3q\}$: every $a, b \in A$ with $b - a = q$ or $3q$ would put $a$ and $b$ in blocks whose indices in $\{0, 2, 4\}$ differ by $1$ or $3$, impossible; conversely, $[1, q - 1]$ occurs inside $[0, q - 1]$, $[q + 1, 2q - 1]$ as $2q - (2q - t)$, $[2q, 3q - 1]$ as $t - 0$, $[3q + 1, 4q - 1]$ as $4q - (4q - t)$, and $[4q, 5q - 1]$ as $t - 0$. Thus $\mathbb{N} \setminus (A - A) = \{q, 3q\} \cup [5q, \infty)$. Checking all $x \in \mathbb{Z}$ gives $|\Delta_A(x)| \ne 1$: $(5q - 2, 5q - 1)$ for $x \le -2$; $(q - 1, 3q - 1)$ for $x = -1$; $\Delta_A(x) = \emptyset$ for $x \in [0, q - 1] \cup [2q, 3q - 1] \cup [4q, 5q - 1]$; $(x - q, x - q + 2q)$ for $x \in [q, 2q - 1]$ (giving $q$ and $-q$); $(x - 3q, x - q)$ for $x \in [3q, 4q - 1]$ (giving $3q$ and $q$); $(x - 5q, x - 3q)$ for $x \in [5q, 6q - 1]$ (noting $x - 5q \in [0, q - 1]$ gives $5q \notin A - A$ and $x - 3q \in [2q, 3q - 1]$ gives $3q$); and $(0, 1)$ for $x \ge 6q$ (giving $x > x - 1 \ge 6q - 1 > 5q$). By Lemma 2.1(2), $A$ fails the unique overlap property.
+\end{proof}
+
+\subsection{The master punctured two-block counterexample engine}
+
+All remaining upper bounds (except $(7, 13)$, handled in Section 7) arise from a single punctured two-block family.
+
+\begin{lemma}[Punctured two-block defect obstruction]
+Let $d \ge 4$ and $g \ge 1$ be integers, put $M_R := 2d + g$ and $N := 3d + g - 1$, and let $H \subseteq [2, d - 2]$ be any subset. Then
+\begin{equation}\tag{4.2}
+A := \bigl([0, d - 1] \setminus H\bigr) \cup [M_R, N]
+\end{equation}
+satisfies $0 \in A \subseteq [0, N]$, $|A| = 2d - |H|$, and $D_+(A) = [1, N] \setminus [d, d + g]$, and $A$ fails the unique overlap property for every $x \in \mathbb{Z}$.
+\end{lemma}
+
+\begin{proof}
+Because $H \subseteq [2, d - 2]$, we have $\{0, 1, d - 1\} \subseteq A$ and $[M_R, N] \subseteq A$ (of length $d \ge 4$). Intra-block differences lie in $[1, d - 1]$ and are all realized inside $[M_R, N]$ (as $(M_R + t) - M_R$ for $1 \le t \le d - 1$). Cross-block differences lie in $[M_R - (d - 1), N - 0] = [d + g + 1, N]$, and every $t \in [d + g + 1, N]$ is realized inside $[M_R, N] - \{0, d - 1\}$: for $M_R \le t \le N$, take $t - 0$ (using $0 \in A$); for $d + g + 1 \le t \le M_R - 1 = 2d + g - 1$, note $M_R \le t + (d - 1) \le 3d + g - 2 < N$, so take $(t + d - 1) - (d - 1)$ (using $d - 1 \in A$). Notice that this calculation is completely independent of $H$ as long as $0, d - 1 \notin H$. Thus $\mathbb{N} \setminus (A - A) = [d, d + g] \cup [N + 1, \infty)$. We verify $|\Delta_A(x)| \ne 1$ for every $x \in \mathbb{Z}$:
+\begin{itemize}
+\item $x \le -2$: $(N - 1, N) \in A^2$ give $|x - a_i| \ge N + 1$.
+\item $x = -1$: $(d - 1, N) \in A^2$ give $-d$ and $-(N + 1)$.
+\item $0 \le x \le d - 1$: $\Delta_A(x) = \emptyset$ (as $|x - a| \le d - 1$ for $a < d$ and $d + g + 1 \le a - x \le N$ for $a \ge M_R$).
+\item $x = d$: $(0, M_R) \in A^2$ give $d$ and $-(d + g)$.
+\item $d + 1 \le x \le M_R - 2$: put $b_0 := \max(M_R, x + d)$; since $x + d + 1 \le M_R + d - 1 = N$ and $M_R + 1 \le N$, both $b_0, b_0 + 1 \in [M_R, N] \subseteq A$ satisfy $b_0 - x, b_0 + 1 - x \in [d, d + g]$ (using $M_R - x \le 2d + g - (d + 1) = d + g - 1$).
+\item $x = M_R - 1$: $(d - 1, N) \in A^2$ give $d + g$ and $-d$.
+\item $M_R \le x \le N$: $\Delta_A(x) = \emptyset$ (as $d + g + 1 \le x - a \le N$ for $a < d$ and $|x - a| \le d - 1$ for $a \ge M_R$).
+\item $x = N + 1$: $(0, M_R) \in A^2$ give $N + 1$ and $d$.
+\item $N + 2 \le x \le N + d - 1$: both $x - d - 1, x - d \in [M_R, N] \subseteq A$ (since $x - d - 1 \ge 2d + g = M_R$ and $x - d \le N - 1$), giving $d + 1 \in [d, d + g]$ and $d$.
+\item $N + d \le x \le N + d + g$: $(0, N) \in A^2$ give $x \ge N + 1$ and $x - N \in [d, d + g]$.
+\item $x \ge N + d + g + 1$: $(0, 1) \in A^2$ give $x, x - 1 \ge N + d + g > N$ (since $1 \notin H$).
+\end{itemize}
+\end{proof}
+
+Next, for any modulus $m \ge 1$, start $b \ge 0$, length $d \ge 1$, and residue $0 \le r < m$, writing $d = u_m m + r_m$ ($0 \le r_m < m$), an elementary division check gives
+\begin{equation}\tag{4.3}
+|\{x \in [b, b + d - 1] : x \equiv r \pmod{m}\}| = u_m + \mathbf{1}_{(r - b) \bmod m < r_m}.
+\end{equation}
+
+Applying (4.3) to the two blocks $[0, d - 1]$ and $[M_R, M_R + d - 1]$ of equal length $d = (pq + s)/2$ ($s \ge 1$ odd) translates (1.2) into exact excess-arc conditions on $H$:
+
+\begin{proposition}[Generic and $+1$ two-block puncture engines]
+Let $5 \le p < q$ be odd integers and let $s \ge 1$ be odd with $s \le p - 2$. Put $d := (pq + s)/2$.
+\begin{enumerate}
+\item (Generic diameter $N = (3p + 1)q/2 - 1$.) Assume $3s \le q - 2$, and set $g := (q - 3s)/2 \ge 1$, $M_R := 2d + g = pq + (q - s)/2$, and $N := 3d + g - 1 = (3p + 1)q/2 - 1$. Let
+\end{enumerate}
+\begin{equation}\tag{4.4}
+\begin{aligned}
+E_q &:= \Bigl[\frac{q - s}{2},\ \frac{q + s}{2} - 1\Bigr], \\
+E_p &:= \Bigl\{r \in [0, p - 1] : r < \frac{p + s}{2} \text{ and } \Bigl(r - \frac{q - s}{2}\Bigr) \bmod p < \frac{p + s}{2}\Bigr\}.
+\end{aligned}
+\end{equation}
+Note $|E_q| = s$. Assume further that $(q - s)/2 \bmod p$ lies in $[(p - s)/2, (p + s)/2]$ (so the two length-$(p + s)/2$ cyclic arcs $[0, (p + s)/2 - 1]$ and $(q - s)/2 + [0, (p + s)/2 - 1]$ in $\mathbb{Z}/p\mathbb{Z}$ cover all of $\mathbb{Z}/p\mathbb{Z}$ and overlap in $E_p$ of size $s$). If $H \subseteq [2, d - 2]$ has $|H| = s$, maps injectively modulo $q$ into $E_q$, and maps injectively modulo $p$ into $E_p$, then $A = ([0, d - 1] \setminus H) \cup [M_R, N]$ belongs to $\mathcal{F}_{p, q}((3p + 1)q/2 - 1)$ and fails the unique overlap property.
+In particular, when $p < q < 3p$ and $(q - p)/2 \le s$ with $3s \le q - 2$, setting $t := (q - p)/2$ automatically puts $(q - s)/2 = t + (p - s)/2 \in [(p - s)/2, (p + s)/2]$ with
+\begin{equation}\tag{4.5}
+E_p = [0, t - 1] \cup \Bigl[t + \frac{p - s}{2},\ \frac{p + s}{2} - 1\Bigr] \qquad (|E_p| = t + (s - t) = s);
+\end{equation}
+hence it suffices to specify quotients $m_0, \ldots, m_{s - 1} \in \mathbb{N}$ such that for each $0 \le i < s$ (setting $j_i := (q - s)/2 + i \in E_q$ and $h_i := m_i q + j_i$), one has $2 \le h_i \le d - 2$, $h_i \bmod p \in E_p$, and the $s$ residues $h_i \bmod p$ are pairwise distinct.
+\begin{enumerate}
+\item (Exceptional diameter $N = (3p + 1)q/2$.) Assume $s \le p - 2$ and $3s \le q - 2$, and set $g := (q + 2 - 3s)/2 \ge 2$, $M_R := 2d + g = pq + (q + 2 - s)/2$, and $N := 3d + g - 1 = (3p + 1)q/2$. By (4.3), $d = \frac{p - 1}{2}q + \frac{q + s}{2}$ and $M_R \equiv \frac{q + 2 - s}{2} \pmod{q}$, so the two length-$\frac{q + s}{2}$ cyclic arcs in $\mathbb{Z}/q\mathbb{Z}$ cover $\mathbb{Z}/q\mathbb{Z}$ and overlap in the $s$-element set $E_q^+ := \{0\} \cup [\frac{q + 2 - s}{2}, \frac{q + s}{2} - 1]$; modulo $p$, $d = \frac{q - 1}{2}p + \frac{p + s}{2}$ and $M_R \equiv \frac{q + 2 - s}{2} \pmod{p}$, and whenever $\frac{q + 2 - s}{2} \bmod p \in [\frac{p - s}{2}, \frac{p + s}{2}]$, the two length-$\frac{p + s}{2}$ cyclic arcs cover $\mathbb{Z}/p\mathbb{Z}$ and overlap in the $s$-element set $E_p^+ := \{r \in [0, p - 1] : r < \frac{p + s}{2} \text{ and } (r - \frac{q + 2 - s}{2}) \bmod p < \frac{p + s}{2}\}$. (In particular, if $q = 3p - 2$ and $s = p - 2$, then $(q + 2 - s)/2 = p + 1 \equiv 1 = (p - s)/2 \pmod{p}$ and $E_p^+ = [1, p - 2]$.) Any subset $H \subseteq [2, d - 2]$ of size $s$ mapping injectively modulo $q$ into $E_q^+$ and injectively modulo $p$ into $E_p^+$ yields a counterexample $A \in \mathcal{F}_{p, q}((3p + 1)q/2)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In (1), $|A| = 2d - s = pq$, $d = \frac{p - 1}{2}q + \frac{q + s}{2}$ gives unpunctured modulo-$q$ multiplicity $p - 1 + \mathbf{1}_{r < (q + s)/2} + \mathbf{1}_{(r - (q - s)/2) \bmod q < (q + s)/2}$, which equals $p + 1$ for $r \in E_q$ and $p$ for $r \in [0, q - 1] \setminus E_q$, and $d = \frac{q - 1}{2}p + \frac{p + s}{2}$ gives unpunctured modulo-$p$ multiplicity $q - 1 + \mathbf{1}_{r < (p + s)/2} + \mathbf{1}_{(r - (q - s)/2) \bmod p < (p + s)/2}$, which under $(q - s)/2 \bmod p \in [(p - s)/2, (p + s)/2]$ equals $q + 1$ for $r \in E_p$ and $q$ for $r \in [0, p - 1] \setminus E_p$. Removing $H \subseteq [2, d - 2]$ subtracts $1$ from each class in $E_q$ and $E_p$, yielding $A \in \mathcal{F}_{p, q}(N)$, and Lemma 4.2 rules out every $x \in \mathbb{Z}$. When $p < q < 3p$ and $t = (q - p)/2 \le s$, note $0 \le (q - s)/2 = t + (p - s)/2 \le (p + s)/2 < p$, giving (4.5), and $h_i = m_i q + j_i$ automatically satisfies $h_i \bmod q = j_i \in E_q$ (distinct for $0 \le i < s$). The proof of (2) is identical, noting for $E_q^+$ that $(q + 2 - s)/2 + (q + s)/2 = q + 1$, so the wrapped endpoint adds $r = 0$ to $[(q + 2 - s)/2, (q + s)/2 - 1]$.
+\end{proof}
+
+\subsection{Upper bounds for $q > 3p$ and the two $+1$ families $E_1$ and $E_2$}
+
+\begin{proposition}[Upper bound for $q > 3p$]
+For all odd integers $p \ge 5$ and $q > 3p$, there exists $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 1)$ failing the unique overlap property.
+\end{proposition}
+
+\begin{proof}
+Since $p$ and $q$ are odd and $q > 3p$, we have $3p \le q - 2$. Apply the $s = p$ specialization of Lemma 4.2: put $d := \frac{q + 1}{2}p$, $g := \frac{q - 3p}{2} \ge 1$, $M_R := 2d + g = pq + \frac{q - p}{2}$, $N := 3d + g - 1 = (3p + 1)q/2 - 1$, and $H := [\frac{q - p}{2}, \frac{q + p}{2} - 1]$. Because $p \ge 5$ and $q \ge 3p + 2$, we have $\frac{q - p}{2} \ge p + 1 \ge 6 \ge 2$ and $\frac{q + p}{2} - 1 < q < d - 2$, so $H \subseteq [2, d - 2]$ and $|H| = p$. Each block has length $d$ divisible by $p$, contributing $\frac{q + 1}{2}$ elements to every residue class modulo $p$ (total $q + 1$), while $H$ consists of $p$ consecutive integers and subtracts $1$ from each class modulo $p$. Modulo $q$, the unpunctured multiplicity is $p + 1$ on $E_q = [\frac{q - p}{2}, \frac{q + p}{2} - 1] = H$ and $p$ elsewhere, so subtracting $H$ leaves $p$ in every class. Hence $A = ([0, d - 1] \setminus H) \cup [M_R, N] \in \mathcal{F}_{p, q}(N)$ and fails the unique overlap property by Lemma 4.2.
+\end{proof}
+
+\begin{proposition}[Upper bounds for $E_1$ and $E_2$]
+Let $5 \le p < q$ be odd primes with either $q = 3p - 2$ or $2q = 3p + 1$. Then there exists $A \in \mathcal{F}_{p, q}((3p + 1)q/2)$ failing the unique overlap property.
+\end{proposition}
+
+\begin{proof}
+\emph{Case $E_1$: $q = 3p - 2$ ($p \ge 5$).} Apply Proposition 4.3(2) with $s := p - 2$ (odd, $3s = 3p - 6 = q - 4 \le q - 2$), giving $d = (pq + p - 2)/2$, $g = 3$, $M_R = pq + p + 1$, $N = (3p + 1)q/2$, $E_q^+ = \{0\} \cup [p + 1, 2p - 3]$, and $E_p^+ = [1, p - 2]$ (as $(q + 2 - s)/2 = p + 1 \equiv 1 \pmod{p}$ and $(p + s)/2 = p - 1$). Choose
+\begin{equation}\tag{4.6}
+H := \{q\} \cup [p + 1, 2p - 3].
+\end{equation}
+
+For every odd $p \ge 5$, we have $p + 1 \ge 6 \ge 2$, $2p - 3 < 3p - 2 = q < \frac{5q + 3}{2} - 2 \le d - 2$, and $|H| = 1 + (p - 3) = p - 2 = s$. Modulo $q$, $q \equiv 0$ and $[p + 1, 2p - 3]$ maps identically to $[p + 1, 2p - 3]$, yielding $E_q^+$ bijectively. Modulo $p$, $q = 3p - 2 \equiv p - 2$ and $[p + 1, 2p - 3]$ maps to $[1, p - 3]$, yielding $E_p^+ = [1, p - 2]$ bijectively.
+
+\emph{Case $E_2$: $2q = 3p + 1$ ($p \ge 7$).} Since $q$ is odd, write $p = 4m + 3$ and $q = 6m + 5$ with $m \ge 1$. Apply Proposition 4.3(2) with $s := 2m + 1$ (odd, $3s = 6m + 3 = q - 2$, $s \le p - 2$), giving $d = (pq + 2m + 1)/2 = (2m + 1)q + (4m + 3)$, $g = 2$, $M_R = pq + 2m + 3$, $N = (3p + 1)q/2 = q^2$, $E_q^+ = \{0\} \cup [2m + 3, 4m + 2]$, and
+\begin{equation}\tag{4.7}
+E_p^+ = [0, m + 1] \cup [2m + 3, 3m + 1] \qquad (|E_p^+| = 2m + 1 = s),
+\end{equation}
+
+since $(q + 2 - s)/2 = 2m + 3 \in [m + 1, 3m + 2]$. Note that $q \equiv 2m + 2 \pmod{p}$ and $2q = 3p + 1 \equiv 1 \pmod{p}$, so $2kq \equiv k \pmod{p}$ for all $k \ge 0$. For $m = 1$ ($p = 7, q = 11, s = 3, d = 40$), the set $H := \{16, 22, 28\} \subseteq [2, 38]$ satisfies $H \bmod 11 = \{5, 0, 6\} = E_{11}^+$ and $H \bmod 7 = \{2, 1, 0\} = E_7^+$. For $m \ge 2$, define $f : E_q^+ \to [2, d - 2]$ by
+\begin{equation}\tag{4.8}
+f(j) := \begin{cases} (2m - 1)q, & j = 0, \\ q + j, & 2m + 3 \le j \le 3m + 2, \\ 2mq + (3m + 3), & j = 3m + 3, \\ (2m + 1)q + j, & 3m + 4 \le j \le 4m + 1, \\ 4q + (4m + 2), & j = 4m + 2. \end{cases}
+\end{equation}
+
+Every $f(j)$ satisfies $f(j) \equiv j \pmod{q}$ and $2 \le f(j) \le (2m + 1)q + (4m + 1) = d - 2$ (using $m \ge 2$, so $2m - 1 \ge 3$ and $4q + (4m + 2) < 5q \le (2m + 1)q$). Modulo $p = 4m + 3$, the five branches equal $3m + 1$, $j - (2m + 1) \in [2, m + 1]$, $0$, $j - (m + 1) \in [2m + 3, 3m]$ (empty when $m = 2$), and $1$, whose disjoint union is $E_p^+$. Hence $H = f(E_q^+)$ satisfies Proposition 4.3(2).
+\end{proof}
+
+\section{Generic Upper Bound for $5 \le p < q < 3p$}
+
+In this section we prove that for all distinct odd primes $5 \le p < q < 3p$ other than $E_1$ ($q = 3p - 2$), $E_2$ ($2q = 3p + 1$), and $(7, 13)$, there exists $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 1)$ failing the unique overlap property. Throughout, for a chosen odd $s$ with $(q - p)/2 \le s$ and $3s \le q - 2$, we put $t := (q - p)/2 \ge 1$, $d := (pq + s)/2 = \frac{p - 1}{2}q + \frac{q + s}{2}$, $E_q = [(q - s)/2, (q + s)/2 - 1]$, and $E_p = [0, t - 1] \cup [t + (p - s)/2, (p + s)/2 - 1]$ as in Proposition 4.3(1). Notice that for $j_i = (q - s)/2 + i$ ($0 \le i < s$) and any $m_i \in [0, (p - 1)/2]$, writing $\delta := q - p$, we have $(m_i q + j_i) \bmod p = (m_i \delta + j_i) \bmod p$, and the bound $2 \le m_i q + j_i \le d - 2$ holds automatically whenever $m_i \le (p - 3)/2$ (with $m_i \ge 1$ if $j_i \le 1$, which never occurs since $q - s \ge 2s + 2 \ge 4$, so $j_i \ge 2$ for all $i$), and also holds for $m_i = (p - 1)/2$ whenever $i \le s - 2$ (as $j_i \le (q + s)/2 - 2$, giving $\frac{p - 1}{2}q + j_i \le d - 2$). Thus the admissible quotient set for $j_i \in E_q$ is $[0, (p - 1)/2]$ for $0 \le i \le s - 2$ and $[0, (p - 3)/2]$ for $i = s - 1$; in particular, $[0, (p - 3)/2]$ (of cardinality $h - 1$, where $h := (p + 1)/2$) is admissible for \emph{every} $j \in E_q$.
+
+\subsection{Six explicit algebraic puncture families and 22 small prime pairs}
+
+Before invoking Hall's theorem, we settle six infinite boundary families (where the ratio $(q - p)/p$ is either near $0$ or near $1/2$, or $s = t$ admits a zero-quotient matching) directly via Proposition 4.3(1).
+
+\begin{proposition}[Six algebraic families $F_0$--$F_5$]
+Let $5 \le p < q < 3p$ be odd integers. A punctured two-block counterexample $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 1)$ exists in each of the following six cases:
+\begin{itemize}
+\item (Family $F_0$.) $p \equiv 1 \pmod{4}$, $t = (q - p)/2$ is odd, and $3t \le q - 2$.
+\item (Family $F_1$: twin primes.) $q = p + 2$ and $3 \nmid q$ (so $p \equiv 2 \pmod{3}$, $p \ge 5$).
+\item (Family $F_2$: cousin primes.) $q = p + 4$ and $p \ge 11$ (note $(7, 11) \in E_2$).
+\item (Family $F_3$: sexy primes.) $q = p + 6$, $3 \nmid p$, $p \ne 7$, and $q \ne 13$ (i.e., all prime pairs $(p, p + 6)$ with $p \ge 11$).
+\item (Family $F_4$.) $2q = 3p - 1$ and $p \ge 13$ (so $p = 4w + 1$, $q = 6w + 1$, $w \ge 3$; note $p = 5$ gives $(5, 7) \in F_1$ and $p = 9$ is composite).
+\item (Family $F_5$.) $2q = 3p - 5$ and $p \ge 19$ (so $p = 4w + 1$, $q = 6w - 1$, $w \ge 5$; note $p = 13$ gives $(13, 17) \in F_2$).
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+In every case we choose an odd integer $s \in [t, (q - 2)/3]$ and a quotient vector $(m_0, \ldots, m_{s - 1})$ with $0 \le m_i \le (p - 1)/2$ ($0 \le i < s$) and $m_{s - 1} \le (p - 3)/2$, put $j_i := (q - s)/2 + i$, and verify directly that $r_i := (m_i(q - p) + j_i) \bmod p$ is a bijection from $[0, s - 1]$ onto $E_p = [0, t - 1] \cup [t + (p - s)/2, (p + s)/2 - 1]$.
+\begin{itemize}
+\item \emph{$F_0$:} Take $s := t$ and $m_i := (p - 1)/4 \in [1, (p - 3)/2]$ for all $0 \le i < t$. Here $j_i = (p + t)/2 + i$ and $m_i(q - p) + j_i = \frac{p - 1}{2}t + \frac{p + t}{2} + i = \frac{t + 1}{2}p + i$ (with $(t + 1)/2 \in \mathbb{N}$ since $t$ is odd), giving $r_i = i$ and covering $E_p = [0, t - 1]$.
+\item \emph{$F_1$ ($q = p + 2$, $3 \nmid q$, $p \ge 5$):} Here $t = 1$ and $q - p = 2$. For $(p, q) = (5, 7)$, take $s = 1$ and $m_0 = 1$, giving $h_0 = 10 \in [2, 16]$ and $r_0 = 0 \in \{0\}$. For $p > 5$ with $p \equiv 1 \pmod{4}$, $F_0$ applies. For $p = 4u + 3 \ge 11$ ($u \ge 2$, as $p = 7$ gives $3 \mid 9$), take $s = 3$ ($3s = 9 \le q - 2$), $j = (2u + 1, 2u + 2, 2u + 3)$, and $(m_0, m_1, m_2) = (0, 0, u)$, giving $(r_0, r_1, r_2) = (2u + 1, 2u + 2, 0)$, which is a permutation of $E_p = \{0, 2u + 1, 2u + 2\}$.
+\item \emph{$F_2$ ($q = p + 4$, $p \ge 11$):} Here $t = 2$ and $q - p = 4$. Write $u := \lfloor p/8 \rfloor$ and distinguish $p \bmod 8$:
+\par\smallskip\noindent\textit{Subcase} $p = 8u + 1$ ($u \ge 2$): $s = 3$, $j = (4u + 1, 4u + 2, 4u + 3)$, $(m_0, m_1, m_2) = (0, 3u, 3u)$, giving $(r_0, r_1, r_2) = (4u + 1, 0, 1)$ (since $12u + 4u + 2 = 2p$) and matching $E_p = \{0, 1, 4u + 1\}$.
+\par\smallskip\noindent\textit{Subcase} $p = 8u + 3$ ($u \ge 1$): $s = 3$, $j = (4u + 2, 4u + 3, 4u + 4)$, $(m_0, m_1, m_2) = (0, u, u)$, giving $(r_0, r_1, r_2) = (4u + 2, 0, 1)$ (since $4u + 4u + 3 = p$) and matching $E_p = \{0, 1, 4u + 2\}$.
+\par\smallskip\noindent\textit{Subcase} $p = 8u + 5$ ($u \ge 1$): $s = 3$, $j = (4u + 3, 4u + 4, 4u + 5)$, $(m_0, m_1, m_2) = (3u + 2, 2u + 1, u)$, giving $(r_0, r_1, r_2) = (1, 4u + 3, 0)$ (since $4(3u + 2) + 4u + 3 = 2p + 1$, $4(2u + 1) + 4u + 4 = p + 4u + 3$, and $4u + 4u + 5 = p$) and matching $E_p = \{0, 1, 4u + 3\}$.
+\par\smallskip\noindent\textit{Subcase} $p = 8u + 7$ ($u \ge 1$): $s = 5$ ($3s = 15 \le 8u + 9 = q - 2$), $j_i = 4u + 3 + i$ ($0 \le i \le 4$), and $m = (0, u + 1, 0, 3u + 2, 2u + 1)$, giving $r = (4u + 3, 1, 4u + 5, 0, 4u + 4)$ and matching $E_p = \{0, 1, 4u + 3, 4u + 4, 4u + 5\}$.
+\item \emph{$F_3$ ($q = p + 6$, $3 \nmid p$, $p \ge 5$, $p \ne 7$, $p \ne 11$):} Here $t = 3$ and $q - p = 6$. (Note that $p = 11$ gives $(11, 17) \in E_2$.) For $(p, q) = (5, 11)$, $s = 3$ and $m = (2, 0, 1)$ give $h = (26, 5, 17) \subseteq [2, 27]$ and $r = (1, 0, 2) = E_5$ (and $F_0$ also applies with $m = (1, 1, 1)$). For $p > 5$ with $p \equiv 1 \pmod{4}$, $F_0$ applies since $t = 3$ is odd and $9 \le q - 2$. For $p \equiv 3 \pmod{4}$ with $3 \nmid p$ and $p \notin \{7, 11\}$, write $v := \lfloor p/12 \rfloor \ge 1$:
+\par\smallskip\noindent\textit{Subcase} $p = 12v + 7$ ($v \ge 1$): $s = 5$ ($15 \le q - 2$), $j_i = 6v + 4 + i$ ($0 \le i \le 4$), and $m = (3v + 2, 0, 4v + 2, v, v)$, giving $r = (2, 6v + 5, 6v + 4, 0, 1)$ and matching $E_p = \{0, 1, 2, 6v + 4, 6v + 5\}$.
+\par\smallskip\noindent\textit{Subcase} $p = 12v + 11$ ($v \ge 1$): $s = 7$ ($21 \le 12v + 15 = q - 2$), $j_i = 6v + 5 + i$ ($0 \le i \le 6$), and $m = (v + 1, v + 1, v + 1, 0, 4v + 3, 4v + 3, 4v + 3)$, giving $r = (0, 1, 2, 6v + 8, 6v + 5, 6v + 6, 6v + 7)$ and matching $E_p = \{0, 1, 2, 6v + 5, 6v + 6, 6v + 7, 6v + 8\}$.
+\item \emph{$F_4$ ($2q = 3p - 1$, $p = 4w + 1$, $q = 6w + 1$, $w \ge 3$):} Here $t = w$ and $q - p = 2w$. If $w$ is odd, $F_0$ applies ($3w \le 6w - 1$). If $w$ is even ($w \ge 4$), take $s := w + 1$ (odd, $3s = 3w + 3 \le 6w - 1$), $j_i = 5w/2 + i$ ($0 \le i \le w$), $m_0 := 0$, and $m_i := w + 1 \le 2w - 1 = (p - 3)/2$ for $1 \le i \le w$. Since $(w + 1)(2w) = \frac{w}{2}(4w + 1) + \frac{3w}{2}$, we get $r_0 = 5w/2$ and $r_i = i - 1$ for $1 \le i \le w$, matching $E_p = [0, w - 1] \cup \{5w/2\}$.
+\item \emph{$F_5$ ($2q = 3p - 5$, $p = 4v + 1$, $q = 6v - 1$, $p \ge 19$):} If $p \equiv 1 \pmod{8}$ ($v$ even), then $t = v - 1$ is odd with $3t = 3v - 3 \le 6v - 3 = q - 2$, and $F_0$ applies. If $p \equiv 5 \pmod{8}$, write $p = 8w + 5$ and $q = 12w + 5$ ($w \ge 2$, $t = 2w$, $q - p = 4w$), take $s := 2w + 5$ (odd, $3s = 6w + 15 \le 12w + 3$), $j_i = 5w + i$, $m_i := 0$ for $0 \le i \le 4$, and $m_i := 2w + 2 \le 4w + 1 = (p - 3)/2$ for $5 \le i < 2w + 5$. Since $(2w + 2)(4w) = w(8w + 5) + 3w$, we get $r_i = 5w + i$ for $0 \le i \le 4$ and $r_i = i - 5$ for $5 \le i < 2w + 5$, matching $E_p = [0, 2w - 1] \cup [5w, 5w + 4]$.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Explicit matchings for the 22 small generic pairs]
+For each of the $22$ prime pairs $(p, q)$ listed in Table~\ref{tab:22-pairs} (all with $11 \le p \le 83$ and $p + 8 \le q < 2p$), the odd integer $s$ and quotient list $[m_0, \ldots, m_{s - 1}]$ in Table~\ref{tab:22-pairs} satisfy all conditions of Proposition 4.3(1), producing an explicit counterexample $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 1)$.
+\end{lemma}
+
+\begin{proof}
+For each of the $22$ entries in Table~\ref{tab:22-pairs}, finite arithmetic verifies $t \le s$, $3s \le q - 2$, $2 \le m_i q + j_i \le (pq + s)/2 - 2$, and $\{r_0, \ldots, r_{s - 1}\} = E_p$ (where $j_i = (q - s)/2 + i$ and $r_i = (m_i q + j_i) \bmod p$). Proposition 4.3(1) then yields $A$.
+\end{proof}
+
+\subsection{Reduction to Hall's marriage theorem and arithmetic progressions in $\mathbb{Z}/p\mathbb{Z}$}
+
+We next establish the prime-circle Hall criterion covering all remaining generic pairs with $5 \le p < q < 3p$.
+
+\begin{lemma}[Circle sumset arc cover]
+Let $p \ge 5$ be odd and set $h := (p + 1)/2$. Suppose $X \subseteq [0, p - 1]$ is non-empty and its sumset $S := \{(x + m) \bmod p : x \in X,\ 0 \le m < h\}$ omits at least one element of $[0, p - 1]$ (so $C := [0, p - 1] \setminus S$ is non-empty). Then there exist $u_0 \in [0, p - 1]$ and integers $L_A, L_C \ge 1$ with $L_A + L_C = h$ such that
+\begin{equation}\tag{5.1}
+\begin{aligned}
+X &\subseteq \bigl\{(u_0 + u) \bmod p : 0 \le u < L_A\bigr\}, \\
+C &\subseteq \bigl\{(u_0 + L_A + h - 1 + v) \bmod p : 0 \le v < L_C\bigr\}.
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $S \supseteq X$ is non-empty and $C = [0, p - 1] \setminus S$ is non-empty, stepping around $\mathbb{Z}/p\mathbb{Z}$ gives a boundary point $c_* \in C$ with $u_0 := (c_* + 1) \bmod p \in S$. By definition of $c_* \in C$, we have $(c_* - m) \bmod p \notin X$ for all $0 \le m \le h - 1$; hence $u_0$ cannot arise as $(x + m') \bmod p$ with $x \in X$ and $1 \le m' \le h - 1$, forcing $u_0 \in X$. Moreover, writing any $z \in [0, p - 1]$ as $(u_0 + w) \bmod p$ ($0 \le w < p$), the excluded set $\{(c_* - m) \bmod p : 0 \le m \le h - 1\}$ corresponds to $w \in [h, p - 1]$ (since $p = 2h - 1$), so every $x \in X$ has $w \in [0, h - 1]$. Let $u_{\max} := \max\{w \in [0, h - 1] : (u_0 + w) \bmod p \in X\}$. Because $u_0 \in X$ forbids $w \in [0, h - 1]$ from $C$ and $(u_0 + u_{\max}) \bmod p \in X$ forbids $w \in [u_{\max}, u_{\max} + h - 1]$ from $C$, having $c_* = (u_0 + 2h - 2) \bmod p \in C$ forces $u_{\max} + h - 1 < 2h - 2$, i.e., $0 \le u_{\max} \le h - 2$, and confines every $c = (u_0 + w) \bmod p \in C$ to $w \in [u_{\max} + h, 2h - 2]$. Setting $L_A := u_{\max} + 1 \in [1, h - 1]$ and $L_C := h - L_A \in [1, h - 1]$ yields (5.1), since $(2h - 2) - (L_A + h - 1) + 1 = h - L_A = L_C$.
+\end{proof}
+
+\begin{proposition}[AP-sum Hall criterion]
+Let $p \ge 5$ be prime, let $p < q < 3p$ with $q$ odd, and let $s \ge 3$ be odd with $(q - p)/2 \le s$ and $3s \le q - 2$. Put $h := (p + 1)/2$ and $\delta := q \bmod p \in [1, p - 1]$ (so $\delta = q - p$ when $q < 2p$ and $\delta = q - 2p$ when $2p < q < 3p$). Suppose that for all $x_0, y_0 \in [0, p - 1]$ and all $L_A, L_C \ge 1$ with $L_A + L_C = h$,
+\begin{equation}\tag{5.2}
+\begin{aligned}
+&\bigl|\{u \in [0, L_A - 1] : (x_0 + u\delta) \bmod p \in E_p\}\bigr| \\
+&\qquad + \bigl|\{v \in [0, L_C - 1] : (y_0 + v\delta) \bmod p \in (-E_q) \bmod p\}\bigr| < s,
+\end{aligned}
+\end{equation}
+where $(-E_q) \bmod p := \{(p - (j \bmod p)) \bmod p : j \in E_q\}$. Then there exists $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 1)$ failing the unique overlap property.
+\end{proposition}
+
+\begin{proof}
+Define a bipartite graph between $E_q$ and $E_p$ (both of size $s \le p - 2$) by joining $j \in E_q$ to $r \in E_p$ whenever $r = (j + m\delta) \bmod p$ for some $m \in [0, h - 1]$, with the restriction $m \in [0, h - 2]$ at the sole top element $j_{\max} := (q + s)/2 - 1$. Since $j \ge (q - s)/2 \ge 2$ and $m q + j \le (pq + s)/2 - 2$ for every allowed pair $(j, m)$, Proposition 4.3(1) and Hall's marriage theorem \cite{Hall1935} reduce the claim to showing $|N(T)| \ge |T|$ for every non-empty $T \subseteq E_q$. Suppose for contradiction that $|N(T)| < |T|$ for some non-empty $T \subseteq E_q$, and set $T' := T \setminus \{j_{\max}\}$ and $M := E_p \setminus N(T)$, so $|M| = s - |N(T)| \ge s + 1 - |T| \ge 1$. Because $p$ is prime and $1 \le \delta < p$, multiplication by $\delta$ is a bijection on $\mathbb{Z}/p\mathbb{Z}$ with inverse $\delta^{-1} \bmod p$, and $j \mapsto (-j) \bmod p$ is injective on $E_q$ (as $|E_q| = s < p$).
+\begin{itemize}
+\item \emph{If $T' \ne \emptyset$:} Every $j \in T'$ permits all $m \in [0, h - 1]$, so no $r \in M$, $j \in T'$, and $m \in [0, h - 1]$ satisfy $(j + m\delta) \bmod p = r$, equivalently $((-r) + m\delta) \bmod p = (-j) \bmod p$. Rescaling by $-\delta^{-1} \bmod p$, apply Lemma 5.3 to $X := \{(-\delta^{-1} r) \bmod p : r \in M\}$ (non-empty, with $C$ containing the non-empty set $\{(-\delta^{-1} j) \bmod p : j \in T'\}$): multiplying (5.1) back by $\delta$ (and reversing signs for $M$) yields $x_0, y_0 \in [0, p - 1]$ and $L_A, L_C \ge 1$ with $L_A + L_C = h$ such that $M \subseteq \{(x_0 + u\delta) \bmod p : 0 \le u < L_A\} \cap E_p$ and $(-T') \bmod p \subseteq \{(y_0 + v\delta) \bmod p : 0 \le v < L_C\} \cap ((-E_q) \bmod p)$. Since $|T'| \ge |T| - 1$, the left-hand side of (5.2) is at least $|M| + |T'| \ge (s + 1 - |T|) + (|T| - 1) = s$, contradicting (5.2).
+\item \emph{If $T' = \emptyset$:} Then $T = \{j_{\max}\}$ and $N(T) = \emptyset$, so $M = E_p$ is disjoint from $\{(j_{\max} + m\delta) \bmod p : 0 \le m < h - 1\}$ and therefore lies inside the complementary length-$h$ progression $\{(z_0 + u\delta) \bmod p : 0 \le u < h\}$, where $z_0 := (j_{\max} + (h - 1)\delta) \bmod p$. Taking $L_A := h - 1 \ge 2$ with $x_0 := z_0$ captures at least $|E_p| - 1 = s - 1$ elements of $E_p$, while taking $L_C := 1$ with $y_0 := (-j_{\max}) \bmod p \in (-E_q) \bmod p$ contributes $1$, giving sum $\ge s$ and again contradicting (5.2).
+\end{itemize}
+\end{proof}
+
+\subsection{Prime-circle progression bounds and discharge of all generic pairs}
+
+For $p, \delta, L, w, g \in \mathbb{N}$ (writing $K := \lfloor (w - 1)/\delta \rfloor + 1$ and $S := (L - 1)\delta + (w - 1)$ when $L, \delta, w \ge 1$), define the explicit upper and lower occupancy bounds
+\begin{equation}\tag{5.3}
+U(p, \delta, L, w) := \begin{cases} 0, & L = 0 \text{ or } \delta = 0 \text{ or } w = 0, \\ \min\bigl(L,\ w,\ \lfloor S/p \rfloor K + \min(K,\ \lfloor (S \bmod p)/\delta \rfloor + 1)\bigr), & L, \delta, w \ge 1, \end{cases}
+\end{equation}
+\begin{equation}\tag{5.4}
+B(p, \delta, L, g) := \begin{cases} 0, & L\delta = 0 \text{ or } g < \delta \text{ or } (L - 1)\delta + g + 1 \le p, \\[3pt] \bigl\lfloor \min\bigl(g,\ (L - 1)\delta + g + 1 - p\bigr) / \delta \bigr\rfloor, & \text{otherwise.} \end{cases}
+\end{equation}
+
+\begin{lemma}[Prime-circle AP arc bounds]
+Let $p$ be prime and $1 \le \delta < p$. For every $x_0, a \in \mathbb{N}$, $0 \le L \le p$, width $0 \le w \le p$, cyclic arc $I_{a, w} := \{(a + r) \bmod p : 0 \le r < w\}$, and step $d \in \mathbb{N}$ with $d \bmod p = \delta$ or $(d + \delta) \bmod p = 0$,
+\begin{equation}\tag{5.5}
+B(p, \delta, L, w) \le \bigl|\{u \in [0, L - 1] : (x_0 + u d) \bmod p \in I_{a, w}\}\bigr| \le U(p, \delta, L, w).
+\end{equation}
+Both $U$ and $B$ are non-decreasing in $L$, and whenever $L, w \ge 1$, putting $K := \lfloor (w - 1)/\delta \rfloor + 1$ gives $p \cdot U(p, \delta, L, w) \le K\bigl((L - 1)\delta + w - 1 + p\bigr)$ as well as $U(p, \delta, L, w) \le L$.
+\end{lemma}
+
+\begin{proof}
+Reversing $u \mapsto L - 1 - u$ when $(d + \delta) \bmod p = 0$ and subtracting $a$ modulo $p$ reduce $d$ to $\delta$ and $I_{a, w}$ to $[0, w - 1]$. For the upper bound (with $L, w \ge 1$), set $y_0 := (w - 1 + p - (x_0 \bmod p)) \bmod p < p$. For each $u \in [0, L - 1]$ with $r_u := (x_0 + u\delta) \bmod p < w$, the integer $z_u := u\delta + (w - 1) - r_u \in [0, (L - 1)\delta + w - 1]$ satisfies $z_u \equiv y_0 \pmod{p}$, hence $z_u = k_u p + y_0$ with $0 \le k_u \le \lfloor ((L - 1)\delta + w - 1)/p \rfloor$. Put $q_S := \lfloor S/p \rfloor$ with $S = (L - 1)\delta + (w - 1)$. For each $0 \le k < q_S$, the inequality $kp + y_0 - (w - 1) \le u\delta \le kp + y_0$ admits at most $K = \lfloor (w - 1)/\delta \rfloor + 1$ indices $u$; for $k = q_S$, we also have $u\delta \le (L - 1)\delta = S - (w - 1)$, giving $q_S p + y_0 - (w - 1) \le u\delta \le \min(q_S p + y_0, S - (w - 1))$, which is empty unless $y_0 \le S \bmod p$ and has span at most $\min(w - 1, S \bmod p)$, admitting at most $\min(K, \lfloor (S \bmod p)/\delta \rfloor + 1)$ indices $u$. The hit count is also at most $L$ and (by injectivity of $u \mapsto (x_0 + u\delta) \bmod p$ on $[0, L - 1]$ for $L \le p$) at most $w$, proving (5.3); bounding $\min(K, \lfloor (S \bmod p)/\delta \rfloor + 1) \le K$ and $p(q_S + 1) \le S + p$ gives $p \cdot U(p, \delta, L, w) \le K(S + p)$.
+
+For the lower bound, assume $L \ge 1$, $\delta \le w$, and $(L - 1)\delta + w + 1 > p$. If $w \ge p$, every $u \in [0, L - 1]$ satisfies $(x_0 + u\delta) \bmod p < p \le w$, and $\lfloor \min(w, (L - 1)\delta + w + 1 - p)/\delta \rfloor \le \lfloor (\delta(L - 1) + 1)/\delta \rfloor \le L$. Assume $w < p$, and put $s_0 := x_0 \bmod p < p$, $W := \min(w, (L - 1)\delta + w + 1 - p) \le w$, and $u_1 := \lfloor (p - s_0 + \delta - 1)/\delta \rfloor$, so $p \le s_0 + u_1\delta < p + \delta$. We split into three cases: (i) if $s_0 + W \le w$, the $\lfloor W/\delta \rfloor$ indices $u \in [0, \lfloor W/\delta \rfloor - 1]$ satisfy $u < L$ and $s_0 + u\delta < w$; (ii) if $w \le s_0$, the $\lfloor W/\delta \rfloor$ indices $u_1 + i$ ($0 \le i < \lfloor W/\delta \rfloor$) satisfy $p \le s_0 + (u_1 + i)\delta \le p + W - 1 \le (L - 1)\delta + w \le s_0 + (L - 1)\delta$ (hence $u_1 + i < L$) and remainder $< W \le w$; (iii) if $s_0 < w < s_0 + W$, set $a' := w - s_0 \in [1, W - 1]$, $k_1 := \lfloor (a' + \delta - 1)/\delta \rfloor$, and $k_2 := \lfloor (W - a')/\delta \rfloor$, so the disjoint sets $[0, k_1 - 1]$ (landing in $[s_0, w - 1]$) and $\{u_1 + i : 0 \le i < k_2\}$ (landing in $[p, p + W - a' - 1]$, with $p + W - a' - 1 \le s_0 + (L - 1)\delta$) both lie in $[0, L - 1]$ and hit $[0, w - 1]$ modulo $p$, with $k_1 + k_2 \ge \lfloor W/\delta \rfloor$. Monotonicity of $U$ and $B$ in $L$ is immediate from (5.3)--(5.4).
+\end{proof}
+
+\begin{proposition}[Bulk linear certificate {\normalfont\texttt{C1}}]
+Let $5 \le p < q < 2p$ be primes and let $s$ be odd with $t := (q - p)/2 < s$ and $3s \le q - 2$. Put $h := (p + 1)/2$, $\delta := q - p$, $K_2 := \lfloor (s - t - 1)/\delta \rfloor + 1$, and $K_C := \lfloor (s - 1)/\delta \rfloor + 1$. Then (5.2) holds whenever either
+\begin{equation}\tag{5.6}
+(1 + K_2)\delta(h - 2) + (t - 1 + p) + K_2(s - t - 1 + p) + K_C(s - 1 + p) < ps \quad \text{(C1a)}
+\end{equation}
+or $\delta < s - t$ and
+\begin{equation}\tag{5.7}
+\begin{aligned}
+&\max(2, K_C)\delta(h - 2) + (t - 1 + p) + (\delta - 1 + p) \\
+&\qquad + p(s - t - \delta) + K_C(s - 1 + p) < ps. \qquad \text{(C1b)}
+\end{aligned}
+\end{equation}
+With $s := (q - 2)/3$ for $q \equiv 5 \pmod{6}$ and $s := (q - 4)/3$ for $q \equiv 1 \pmod{6}$, condition (C1a) or (C1b) holds for every prime pair $(p, q)$ satisfying $p + 8 \le q < 2p$, $2(q - p) \le p - 15$, and $(p, q) \notin \{(59, 67), (71, 79), (73, 83)\}$.
+\end{proposition}
+
+\begin{proof}
+Split $E_p$ into its two arcs of widths $t$ (with $\lfloor (t - 1)/\delta \rfloor = 0$) and $s - t$, while $(-E_q) \bmod p$ is a single cyclic arc of width $s$. Applying Lemma 5.5 and $(L_A - 1) + (L_C - 1) = h - 2$ with $K_C \le 1 + K_2$ bounds $p$ times the left-hand side of (5.2) by the left-hand side of (5.6); when $\delta < s - t$, further splitting the length-$(s - t)$ arc into a length-$\delta$ arc ($K = 1$) and $s - t - \delta$ remaining residues (each hit at most once since $L_A < p$) bounds $p$ times the left-hand side of (5.2) by the left-hand side of (5.7).
+
+On the region $\delta \ge 8$, $2\delta \le p - 15$ (so $p \ge 31$), and $3s \in \{p + \delta - 2, p + \delta - 4\}$ with $s$ odd and $t < s$, note also that at fixed $(p, \delta, K_2, K_C)$ with $K_2 + K_C \le p$, the difference between $ps$ and the left-hand side of (5.6) is nondecreasing in $s$. We partition by $K_2 = \lfloor (s - t - 1)/\delta \rfloor + 1$:
+\begin{enumerate}
+\item \emph{$K_2 = 1$ ($s - t \le \delta$):} Then $K_C \le 2$ (as $s \le t + \delta < 2\delta$), and combining $2\delta + 15 \le p$ with $p + \delta \le 3s + 4$ verifies (5.6) unconditionally.
+\item \emph{$K_2 = 2$ ($\delta < s - t \le 2\delta$):} Then $K_C \in \{2, 3\}$. If $K_C = 2$ ($s \le 2\delta$), (5.7) simplifies to $4s + 8p < \delta p + 3\delta + 8$, which holds unconditionally for $\delta \ge 10$ (since $3s \le p + \delta - 2$), while for $\delta = 8$ it leaves only the composite pairs $p \in \{33, 35, 39, 41\}$ (with $p = 31$ excluded by $3 \mid 39$ and $p = 37$ by $3 \mid 45$, and $p \ge 45$ giving $s \ge 17 > 16 = 2\delta$). If $K_C = 3$ ($s \ge 2\delta + 1$), (5.6) holds unconditionally for $\delta \ge 14$ and by $s$-monotonicity for $\delta \in \{8, 10, 12\}$ (excluding the composite pairs at $(\delta, p) \in \{(8, 45), (8, 47), (10, 55), (10, 57)\}$).
+\item \emph{$K_2 = 3$ ($2\delta < s - t \le 3\delta$):} Then $K_C \in \{3, 4\}$. For $K_C = 3$, (5.6) holds unconditionally for $\delta \ge 16$ (using $2s \ge 5\delta + 2$) and by $s$-monotonicity for $\delta \in \{8, 10, 12, 14\}$ for all prime pairs outside $(59, 67)$ (at $\delta = 8$, Table~\ref{tab:22-pairs}) and $(73, 83)$ (at $\delta = 10$, already covered by $F_0$ since $73 \equiv 1 \pmod{4}$ and $t = 5$ is odd). For $K_C = 4$ ($s \ge 3\delta + 1$), (5.6) holds unconditionally for $\delta \ge 10$ and for $\delta = 8$ leaves only the single prime exception $(71, 79)$ (Table~\ref{tab:22-pairs}).
+\item \emph{$K_2 \ge 4$ ($3\delta < s - t$):} Here $3s \le p + \delta - 2$ implies $19\delta + 10 \le 2p$. Bounding $\delta K_2 \le s - t - 1 + \delta$, $\delta K_C \le s - 1 + \delta$, and $9(s + \delta)(s + p) \le 4p^2 + 17\delta p + 4\delta^2$ reduces (5.6) to $21\delta^2 p + 32p^2 + 196\delta p + 50\delta^2 < 6\delta p^2$, which holds for all $\delta \ge 14$ (as $p \ge 138$), for $\delta = 12$ with $p \ge 137$, for $\delta = 10$ with $p \ge 147$, and for $\delta = 8$ with $p \ge 185$. The remaining three finite strips ($\delta = 12$, $p \le 135$; $\delta = 10$, $p \le 145$; $\delta = 8$, $p \le 183$) are verified directly by $s$-monotonicity (with $(89, 97)$ at $s = 31$ and $(101, 109)$ at $s = 35$ the only two prime pairs having $\delta = 8$ and $p \le 107$).
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Parity-split certificate {\normalfont\texttt{C2}} for the nine boundary lines]
+Let $5 \le p < q < 2p$ be primes with $p + 8 \le q$, let $s \ge 3$ be odd with $t := (q - p)/2 \le s$ and $3s \le q - 2$, and suppose $2(q - p) = p \pm d_2$ with $1 \le d_2 < p$. Put $h := (p + 1)/2$ and $g_A := (p - s)/2$. Then (5.2) holds whenever there exist $1 \le L_{c, 1} < h$ and $1 \le L_{a, 3} \le h$ such that:
+\begin{enumerate}
+\item $B(p, d_2, \lceil L_{c, 1}/2 \rceil, p - s) + B(p, d_2, \lfloor L_{c, 1}/2 \rfloor, p - s) \ge h - s + 1$;
+\item $2\bigl(B(p, d_2, \lceil L_{a, 3}/2 \rceil, g_A) + B(p, d_2, \lfloor L_{a, 3}/2 \rfloor, g_A)\bigr) \ge h - s + 1$;
+\item either $L_{c, 1} + L_{a, 3} \le h + 1$, or $U(p, d_2, \lfloor L_{a, 3}/2 \rfloor, t) + U(p, d_2, \lfloor L_{a, 3}/2 \rfloor, s - t) + U(p, d_2, \lfloor (L_{a, 3} - 1)/2 \rfloor, t) + U(p, d_2, \lfloor (L_{a, 3} - 1)/2 \rfloor, s - t) + (L_{c, 1} - 1) < s$.
+With $s := (q - 2)/3$ (for $q \equiv 5 \pmod{6}$) and $s := (q - 4)/3$ (for $q \equiv 1 \pmod{6}$), every prime pair $(p, q)$ with $q \ge p + 8$ on the nine lines $2(q - p) - p \in \{-13, -11, -7, +5, +7, +11, +13, +17, +19\}$ outside $F_0$, $F_4$, and Table~\ref{tab:22-pairs} either satisfies $h < s$ directly or satisfies (1)--(3) with $\nu := h - s + 1$ and
+\end{enumerate}
+\begin{equation}\tag{5.8}
+\begin{aligned}
+L_{c, 1} &:= 2\Bigl\lfloor \frac{s - 2}{d_2} \Bigr\rfloor + \nu + 4, \\
+L_{a, 3} &:= 2\Bigl\lfloor \frac{p - g_A - 2}{d_2} \Bigr\rfloor + \Bigl\lfloor \frac{\nu + 3}{4} \Bigr\rfloor + \Bigl\lfloor \frac{\nu + 1}{4} \Bigr\rfloor + 4.
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Partitioning a length-$L$ progression of step $\delta = q - p$ into even and odd indices yields two progressions of lengths $\lceil L/2 \rceil$ and $\lfloor L/2 \rfloor$ and step $2\delta$, which satisfies $(2\delta) \bmod p = d_2$ or $(2\delta + d_2) \bmod p = 0$. Note that $[0, p - 1] \setminus E_p$ is the disjoint union of two arcs of width $g_A$, and $[0, p - 1] \setminus ((-E_q) \bmod p)$ is a single cyclic arc of width $p - s$. Let $F_A$ and $F_C$ be the two hit sets in (5.2). By Lemma 5.5: if $L_C \ge L_{c, 1}$, then $L_C - |F_C| \ge h - s + 1$ by (1), so $|F_A| + |F_C| \le L_A + L_C - (h - s + 1) = s - 1 < s$; if $L_A \ge L_{a, 3}$, then $L_A - |F_A| \ge h - s + 1$ by (2), again giving $|F_A| + |F_C| < s$; if $L_C \le L_{c, 1} - 1$ and $L_A \le L_{a, 3} - 1$, then $L_A + L_C = h$ forbids $L_{c, 1} + L_{a, 3} \le h + 1$, so the second disjunct of (3) bounds $|F_A| + |F_C| < s$ (as $\lceil (L_{a, 3} - 1)/2 \rceil = \lfloor L_{a, 3}/2 \rfloor$).
+
+Assume $s \le h$ (otherwise $|F_A| + |F_C| \le L_A + L_C = h < s$ holds trivially) and define $L_{c, 1}, L_{a, 3}$ by (5.8). For every integer $c \ge 0$ with $c d_2 \le g$ and $d_2(L - 1) + g + 1 \ge p + c d_2$, (5.4) yields $B(p, d_2, L, g) \ge c$. Applying this to $g = p - s$ with $(c_1, c_2) = (\lceil \nu/2 \rceil, \lfloor \nu/2 \rfloor)$ establishes (1), and applying it to $g = g_A$ with $(c_1, c_2) = (\lfloor (\nu + 3)/4 \rfloor, \lfloor (\nu + 1)/4 \rfloor)$ (using $2(c_1 + c_2) \ge \nu$) establishes (2), for every $p$ at or above the threshold recorded in Table~\ref{tab:c2-lines} on each of the nine lines. For the five lines $\sigma \in \{-13, -11, -7, 7, 11\}$ (with $d_2 \ge 7$), (5.8) satisfies $L_{c, 1} + L_{a, 3} \le h + 1$ for every $p$ at or above the threshold of Table~\ref{tab:c2-lines}, while for the three lines $\sigma \in \{13, 17, 19\}$ the inequality $s > h$ already holds unconditionally (vacuously excluding $s \le h$). For the remaining line $\sigma = 5$ ($d_2 = 5$, $p \ge 85$), putting $S_w := 5(\lfloor L_{a, 3}/2 \rfloor - 1) + (w - 1)$ for $w \in \{t, s - t\}$ gives $S_w < 2p$ and therefore the sharp two-wrap bound $U(p, 5, \lfloor L_{a, 3}/2 \rfloor, w) \le \lfloor (w - 1)/5 \rfloor + 1 + \mathbf{1}_{S_w \ge p}(\lfloor (S_w - p)/5 \rfloor + 1)$ from (5.3), verifying the second disjunct of (3) for all $p \ge 85$ (below $p = 85$, all eight prime pairs lie in Table~\ref{tab:22-pairs}, and $p = 79$ gives $q = 121 = 11^2$, composite). Every prime pair with $p < q < 2p$ and $q \ge p + 8$ below the threshold of Table~\ref{tab:c2-lines} on the other five lines lies in Table~\ref{tab:22-pairs} or $F_0$.
+\end{proof}
+
+\begin{theorem}[Generic odd-prime upper bound]
+For all primes $5 \le p < q$ with $q \ne 3p - 2$, $2q \ne 3p + 1$, and $(p, q) \ne (7, 13)$, there exists $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 1)$ failing the unique overlap property.
+\end{theorem}
+
+\begin{proof}
+If $q \ge 3p$, primality gives $q > 3p$ and Proposition 4.4 applies. Assume $q < 3p$. If $q - p \in \{2, 4, 6\}$, Proposition 5.1 ($F_1, F_2, F_3$) applies (since $(7, 11), (11, 17) \in E_2$ and $(7, 13)$ is excluded). Assume $q \ge p + 8$. If $2q \in \{3p - 1, 3p - 5\}$, Proposition 5.1 ($F_4, F_5$) applies; if $p \equiv 1 \pmod{4}$ and $t = (q - p)/2$ is odd with $3t \le q - 2$, $F_0$ applies; if $(p, q)$ appears in Table~\ref{tab:22-pairs}, Lemma 5.2 applies. Otherwise, since $q > 3$ is prime, $s := (q - 2)/3$ (if $q \equiv 5 \pmod{6}$) or $s := (q - 4)/3$ (if $q \equiv 1 \pmod{6}$) is an odd integer satisfying $s \ge 3$, $t < s$, and $3s \le q - 2$ (for $q = 3p - 4$ with $p \ge 7$, $3 \nmid q$ forces $p = 6u + 1$, $q = 18u - 1$, $t = 6u - 2 < 6u - 1 = s$; and $q = 3p - 6$ is divisible by $3$). Write $h = (p + 1)/2$. If $2p < q < 3p - 2$, then $s \ge (p + 3)/2 > h$, so Proposition 5.4 applies trivially ($|F_A| + |F_C| \le L_A + L_C = h < s$). Thus we may assume $p + 8 \le q < 2p$. Consider the odd integer $\sigma := 2(q - p) - p$:
+\begin{itemize}
+\item if $\sigma \ge 21$, then $s \ge h + 1 > h$ and Proposition 5.4 again applies trivially;
+\item if $\sigma \le -15$, Proposition 5.6 applies (since $(59, 67)$ and $(71, 79)$ were handled in Table~\ref{tab:22-pairs} and $(73, 83)$ in $F_0$);
+\item if $-13 \le \sigma \le 19$, excluding $\sigma \in \{-9, -3, 3, 9, 15\}$ (which force $3 \mid 2q$), $\sigma = -5$ ($F_5$), $\sigma = -1$ ($F_4$), and $\sigma = 1$ ($E_2$) leaves $\sigma \in \{-13, -11, -7, 5, 7, 11, 13, 17, 19\}$, where Proposition 5.7 applies.
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[{\normalfont\texttt{generic\_odd\_prime\_exact}}]
+For all distinct odd primes $p \ne q$ whose ordered pair $(r, s) = (\min(p, q), \max(p, q))$ satisfies $(r, s) \ne (7, 13)$ and is not an exceptional plus-one pair, $N(p, q) = (3r + 1)s/2 - 2$.
+\end{theorem}
+
+\begin{proof}
+By symmetry of $\mathcal{F}_{p, q}(N)$, assume $p < q$. The case $p = 3$ is Theorem 4.1, and $p \ge 5$ combines Theorem 3.7 (lower bound) with Theorem 5.8 (upper bound at $(3p + 1)q/2 - 1$).
+\end{proof}
+
+\section{Lockstep Four-Chain Completion and the $+1$ Exceptional Families}
+
+We now prove the sharp $+1$ lower bound $N(p, q) \ge (3p + 1)q/2 - 1$ simultaneously for all prime pairs in $E_1$ ($5 \le p$, $q = 3p - 2$), in $E_2$ ($7 \le p$, $2q = 3p + 1$), and for $(p, q) = (7, 13)$. Write $f := (3p + 1)q/2 - 1$ throughout this section. The key new phenomenon at $N = f$ is that for a middle gap $d_1 = (pq + s)/2$ with $3s \le q - 2$, one has $f + 1 = (3p + 1)q/2 = 3d_1 + k_4$ where $k_4 := (q - 3s)/2 \ge 1$, so the first $k_4$ residue chains modulo $d_1$ have length $4$ rather than $3$, allowing individual elements of $A$ to switch between $u$ and $u + d_1$ on the left and between $2d_1 + v$ and $3d_1 + v$ on the right. Remarkably, equidistribution modulo $q$ forces the left and right four-chain switches to lock together via shifts by $\pm pq$, preserving all residue multiplicities modulo both $p$ and $q$.
+
+\subsection{Lockstep four-chain completion}
+
+\begin{lemma}[Lockstep four-chain completion]
+Let $5 \le p < q$ and $s \ge 1$ be odd integers with $3s \le q - 2$, and set $d_1 := (pq + s)/2$, $f := (3p + 1)q/2 - 1$, and $k_4 := f + 1 - 3d_1 = (q - 3s)/2 \ge 1$. Suppose $A \in \mathcal{F}_{p, q}(f)$ satisfies $d_1 \notin D_+(A)$ and $A \cap [f + 1 - 2d_1, 2d_1 - 1] = \emptyset$. Define the canonical two-block reference set
+\begin{equation}\tag{6.1}
+B_0 := [0, d_1 - 1] \cup \Bigl[pq + \frac{q - s}{2},\ f\Bigr] \qquad (|B_0| = 2d_1 = pq + s).
+\end{equation}
+Then:
+\begin{enumerate}
+\item For every $0 \le r < p$, $|\{x \in B_0 : x \equiv r \pmod{p}\}| \ge q$.
+\item For every $0 \le j < q$ with $|\{x \in B_0 : x \equiv j \pmod{q}\}| = p + 1$, there exists $b \in B_0$ such that $b \equiv j \pmod{q}$ and $|\{x \in B_0 : x \equiv b \pmod{p}\}| \ge q + 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $f - 2d_1 = d_1 + k_4 - 1$, every $a \in A$ lies in $[0, d_1 + k_4 - 1] \cup [2d_1, 3d_1 + k_4 - 1]$. Form the $2d_1$-element completion $B := B_L \cup B_R$, where
+\[
+B_L := \{\alpha(u) : 0 \le u < k_4\} \cup [k_4, d_1 - 1], \qquad B_R := \{\beta(v) : 0 \le v < k_4\} \cup [2d_1 + k_4, 3d_1 - 1],
+\]
+
+with $\alpha(u) := u + d_1$ if $u + d_1 \in A$ (and $u$ otherwise) and $\beta(v) := 2d_1 + v$ if $2d_1 + v \in A$ (and $3d_1 + v$ otherwise). Because $d_1 \notin D_+(A)$, $u \in A$ forces $u + d_1 \notin A$ and $3d_1 + v \in A$ forces $2d_1 + v \notin A$, so $A \subseteq B$, while $|B| = 2d_1 = pq + s$.
+
+Let $U := \{u \in [0, k_4 - 1] : u + d_1 \in A\}$ and $V := \{v \in [0, k_4 - 1] : 2d_1 + v \in A\}$, and compare $B$ modulo $q$ with $B_0 = [0, d_1 - 1] \cup [2d_1 + k_4, 3d_1 + k_4 - 1]$ (using $2d_1 + k_4 = pq + (q - s)/2$ and $3d_1 + k_4 - 1 = f$). By (4.3), $B_0$ has modulo-$q$ multiplicity $p + 1$ on $E_q = [(q - s)/2, (q + s)/2 - 1]$ and $p$ on $[0, q - 1] \setminus E_q$. Each $u \in U$ moves a point from class $u \in [0, k_4 - 1]$ to class $u + (q + s)/2 \in [(q + s)/2, q - s - 1]$, and each $v \in V$ moves a point from class $q - k_4 + v \in [q - k_4, q - 1]$ to class $v + s \in [s, s + k_4 - 1] = [s, (q - s)/2 - 1]$ (using $2k_4 = q - 3s$). All four intervals avoid $E_q$, and $A \subseteq B$ ensures $|\{x \in B : x \equiv j \pmod{q}\}| \ge p$ for all $0 \le j < q$. For $j = u \in [0, k_4 - 1]$, the $B$-multiplicity of $u$ is $p - \mathbf{1}_{u \in U} + \mathbf{1}_{u \ge s,\, u - s \in V} \ge p$, so $u \in U$ implies $u \ge s$ and $u - s \in V$. For $j = q - k_4 + v$ ($0 \le v < k_4$), since $q - k_4 + v = u + (q + s)/2$ simplifies to $u = v + s$, the $B$-multiplicity of $j$ is $p - \mathbf{1}_{v \in V} + \mathbf{1}_{v + s < k_4,\, v + s \in U} \ge p$, so $v \in V$ implies $v + s < k_4$ and $v + s \in U$. Thus $V \subseteq [0, k_4 - s - 1]$ and $U = V + s$.
+
+Because $2d_1 - s = pq$, every coupled pair $(u, v) = (v + s, v)$ with $v \in V$ satisfies
+\begin{equation}\tag{6.2}
+u + pq = 2d_1 + v = \beta(v), \qquad (3d_1 + v) - pq = u + d_1 = \alpha(u).
+\end{equation}
+
+Hence the map $\varphi : B_0 \to B$ defined by $\varphi(b) := b + pq$ for $b \in U$, $\varphi(b) := b - pq$ for $b \in 3d_1 + V$, and $\varphi(b) := b$ for all other $b \in B_0$ is a bijection satisfying $\varphi(b) \equiv b \pmod{p}$ and $\varphi(b) \equiv b \pmod{q}$ for all $b \in B_0$. In particular, $B_0$ and $B$ have identical residue multiplicities modulo $p$ and modulo $q$. Since $A \subseteq B$, (1) follows immediately. For (2), if $|\{x \in B_0 : x \equiv j \pmod{q}\}| = p + 1$, then $|\{x \in B : x \equiv j \pmod{q}\}| = p + 1 > p = |\{x \in A : x \equiv j \pmod{q}\}|$, giving $x_* \in B \setminus A$ with $x_* \equiv j \pmod{q}$; setting $b := \varphi^{-1}(x_*) \in B_0$ gives $b \equiv j \pmod{q}$ and $|\{x \in B_0 : x \equiv b \pmod{p}\}| = |\{x \in B : x \equiv x_* \pmod{p}\}| \ge |\{x \in A : x \equiv x_* \pmod{p}\}| + 1 = q + 1$.
+\end{proof}
+
+\subsection{Excluding the top middle gap $(p + 1)q/2$ and proving the $+1$ lower bound}
+
+At $N = f = (3p + 1)q/2 - 1$, Lemma 3.1 permits one additional candidate $u := (p + 1)q/2$ in the middle zone, which we eliminate for all odd primes $5 \le p < q$.
+
+\begin{lemma}[Exclusion of $u = (p + 1)q/2$]
+Let $5 \le p < q$ be odd primes, put $f := (3p + 1)q/2 - 1$, and suppose $A \in \mathcal{F}_{p, q}(f)$ fails the strengthened unique overlap property. Then $u := (p + 1)q/2$ belongs to $D_+(A)$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $u \notin D_+(A)$. Since $f + 1 = 3u - q$ and $1 \le u - q = (p - 1)q/2 < u$, the set $[0, f]$ partitions modulo $u$ into $u - q$ three-chains $C_r = \{r, r + u, r + 2u\}$ ($0 \le r < u - q$) and $q$ two-chains $C_r = \{r, r + u\}$ ($u - q \le r < u$), of total capacity $2(u - q) + q = 2u - q = pq = |A|$. Zero slack and Lemma 2.3 force
+\begin{equation}\tag{6.3}
+[0, u - q - 1] \subseteq A, \qquad A \cap [u, 2u - q - 1] = \emptyset, \qquad [2u, f] \subseteq A,
+\end{equation}
+
+and $|A \cap \{r, r + u\}| = 1$ for every $u - q \le r < u$. Let $d_1$ be the least missing difference of $A$ (Lemma 2.2), so $(pq + 1)/2 \le d_1 \le u$ by Lemma 3.1, and put $k_{\min} := 2pq + 2d_1 - (f + 1)$. By Lemmas 3.1 and 3.4, $[1, k_{\min} - 1] \setminus D_+(A) \subseteq [d_1, u]$.
+\begin{itemize}
+\item If $d_1 = u$, then $k_{\min} = 2pq + (p + 1)q - (3p + 1)q/2 = f + 1$, so $[1, f] \setminus D_+(A) = \{u\}$, and Corollary 3.6(1) forces $A \cap [u - q, 2u - 1] = \emptyset$, contradicting $|A \cap \{u - q, 2u - q\}| = 1$.
+\item If $d_1 < u$, set $\Delta := u - d_1 \in [1, (q - 1)/2]$ and $z_0 := 2u - d_1$. Then $z_0 > u$ and $z_0 + \Delta = 3u - 2d_1 \le (3p + 3)q/2 - (pq + 1) = (p + 3)q/2 - 1 \le (p - 1)q - 1 = 2u - q - 1$ (since $p \ge 5$), so $[z_0, z_0 + \Delta - 1] \subseteq [u, 2u - q - 1]$ is disjoint from $A$ by (6.3). Moreover, $z_0 + \Delta + k_{\min} = 3u + 2pq - (f + 1) = u + f + 1$ identically (as $2u + 2pq = (3p + 1)q = 2(f + 1)$), and $k_{\min} - (z_0 + \Delta + u) = 4d_1 - (3p + 5)q/2 \ge 2(pq + 1) - (3p + 5)q/2 = (p - 5)q/2 + 2 \ge 2$. Therefore Corollary 3.6(2) (applied to $[d_1, u]$) yields $A \cap [f + 1 - d_1 - u, d_1 + u - 1] = \emptyset$. However, $r := d_1 - 1$ lies in $[u - q, u - 1]$ and obeys $f + 1 - d_1 - u = pq - d_1 \le d_1 - 1 = r$ (as $2d_1 \ge pq + 1$) and $r + u = d_1 + u - 1$, excluding both $r$ and $r + u$ from $A$ and contradicting $|A \cap \{r, r + u\}| = 1$.
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Unified $+1$ lower bound]
+Let $5 \le p < q$ be odd primes such that either $q = 3p - 2$ ($p \ge 5$), or $2q = 3p + 1$ ($p \ge 7$), or $(p, q) = (7, 13)$. Then every $A \in \mathcal{F}_{p, q}((3p + 1)q/2 - 1)$ satisfies the strengthened unique overlap property with $x \in \mathbb{N}$.
+\end{proposition}
+
+\begin{proof}
+Set $f := (3p + 1)q/2 - 1$. If $f \notin A$, then $A \in \mathcal{F}_{p, q}(f - 1)$ and Theorem 3.7 concludes. Assume $f \in A$ and suppose for contradiction that $A$ fails the strengthened unique overlap property. By Lemmas 2.2, 3.1, and 6.2, the least missing difference $d_1$ satisfies $(pq + 1)/2 \le d_1 < (p + 1)q/2$, and $(p + 1)q/2 \in D_+(A)$. Let $d_2 \in [d_1, (p + 1)q/2 - 1]$ be the largest missing difference in $[(pq + 1)/2, (p + 1)q/2 - 1]$, and put $k_{\min} := 2pq + 2d_1 - (f + 1)$. By Lemmas 3.1, 6.2, and 3.4, $[1, k_{\min} - 1] \setminus D_+(A) \subseteq [d_1, d_2]$.
+
+\emph{Step 1: Clearing the middle band $[f + 1 - d_1 - d_2, d_1 + d_2 - 1]$.} When $d_1 = d_2$, Corollary 3.6(1) gives $A \cap [f + 1 - 2d_1, 2d_1 - 1] = \emptyset$ (since $k_{\min} > 2d_1$ and $2k_{\min} - (2d_1 + f + 1) > (p - 3)q/2 > 0$). Suppose $d_1 < d_2$, set $\Delta := d_2 - d_1 \ge 1$ and $a_1 := (p + 1)q/2 - d_1 > \Delta$, and apply Proposition 3.2 with $\delta = 1$ to $d_1$.
+\begin{itemize}
+\item If $p \ge 7$, or if $(p, q) = (5, 13)$ with $d_1 \ge 35$: since $p + 1 \le p + 2 \le (3p - 1)/2$, Proposition 3.2(1) gives $(p + 2)q + t \in A$ for all $0 \le t < a_1$. Put $z_0 := (p + 2)q - d_2$. Every $w \in [z_0, z_0 + \Delta - 1]$ obeys $0 \le w - z_0 < \Delta < a_1$, so $w + d_2 = (p + 2)q + (w - z_0) \in A$ and therefore $w \notin A$ (as $d_2 \notin D_+(A)$). Moreover, $d_2 < (p + 1)q/2 < z_0$, $z_0 + d_2 = (p + 2)q \le k_{\min} = \frac{p - 1}{2}q + 2d_1$, and $z_0 + \Delta + k_{\min} - (d_2 + f + 1) = q - (d_2 - d_1) > 0$ (since $d_2 - d_1 < q/2$), so Corollary 3.6(2) applies.
+\item If $(p, q) = (5, 13)$ and $33 \le d_1 \le 34$ (with $d_1 < d_2 \le 38$): we verify $[11, 10 + \Delta] \subseteq A$. For $y \in \{11, 12\}$, Proposition 3.2(2) at $k = 0$ gives $y \in A$ (as $a_1 = 39 - d_1 \ge 5$, so $13 - a_1 \le 8 < 11$). For $13 \le y \le 10 + \Delta$ ($\le 15$), we have $0 \le y + 2d_1 - 65 < a_1$, so Proposition 3.2(1) at $k = 6$ gives $6 \cdot 13 + (y + 2d_1 - 65) = y + 2d_1 \in A$, forcing $y + d_1 \notin A$, and Proposition 3.2(4) at $(k, t) = (1, y - 13)$ then gives $y \in A$. Setting $z_0 := 11 + d_2$ forces $A \cap [z_0, z_0 + \Delta - 1] = \emptyset$ (as $w - d_2 \in [11, 10 + \Delta] \subseteq A$ and $d_2 \notin D_+(A)$), with $d_2 < z_0$, $z_0 + d_2 = 11 + 2d_2 \le 26 + 2d_1 = k_{\min}$ (as $d_2 - d_1 \le 5$), and $z_0 + \Delta + k_{\min} = 37 + d_1 + 2d_2 \ge d_2 + 104 = d_2 + (f + 1)$ (as $d_1 + d_2 \ge 67$), so Corollary 3.6(2) again yields $A \cap [f + 1 - d_1 - d_2, d_1 + d_2 - 1] = \emptyset$.
+\end{itemize}
+
+\emph{Step 2: Bounding $3s \le q - 2$.} Write $2d_1 = pq + s$ with $s \ge 1$ odd. Since $q > 3$ is prime, $3s \ne q$. If $3s \ge q + 2$, set $L_0 := f + 1 - d_1 - d_2 \le f + 1 - 2d_1 = \frac{pq + q}{2} - s < \frac{pq + s}{2} = d_1$. By Step 1, $A \subseteq [0, L_0 - 1] \cup [f + 1 - L_0, f]$, so $pq = |A| \le 2L_0$, giving $1 \le L_0 < d_1$ and therefore $L_0 \in D_+(A)$. Yet neither block of length $L_0$ admits difference $L_0$, and cross-block differences are at least $f + 2 - 2L_0 > L_0$ (since $3(d_1 + d_2) \ge 6d_1 = 3pq + 3s \ge (3p + 1)q + 2 > 2(f + 1) - 1$), a contradiction. Hence $3s \le q - 2$.
+
+\emph{Step 3: Arithmetic contradiction via Lemma 6.1.} Since $d_1 \le d_2$, Step 1 implies $A \cap [f + 1 - 2d_1, 2d_1 - 1] = \emptyset$, so Lemma 6.1 applies to $B_0 = [0, d_1 - 1] \cup [b_2, f]$ with $b_2 := pq + (q - s)/2$. By (4.3), for every $0 \le r < p$,
+\begin{equation}\tag{6.4}
+|\{x \in B_0 : x \equiv r \pmod{p}\}| = q - 1 + \mathbf{1}_{r < (p + s)/2} + \mathbf{1}_{(r - (q - s)/2) \bmod p < (p + s)/2}.
+\end{equation}
+\begin{itemize}
+\item \emph{Family $E_1$: $q = 3p - 2$ ($p \ge 5$).} From $3s \le 3p - 4$ we get $s \le p - 2$ and $(q - s)/2 \bmod p = (p - s)/2 - 1$. At $r = p - 1$, both $r \ge (p + s)/2$ and $(r - ((p - s)/2 - 1)) \bmod p = (p + s)/2 \ge (p + s)/2$ hold, so (6.4) equals $q - 1 < q$, contradicting Lemma 6.1(1).
+\item \emph{Family $E_2$: $2q = 3p + 1$ ($p \ge 7$).} Write $p = 4m + 3$ and $q = 6m + 5$ ($m \ge 1$), so $s \le 2m + 1$ and $(q - s)/2 < p$. If $s \le m$, evaluating (6.4) at $r = (p + s)/2$ gives $(r + p - (q - s)/2) \bmod p = 3m + 2 + s \in [(p + s)/2, p - 1]$, so (6.4) equals $q - 1 < q$, contradicting Lemma 6.1(1). If $m + 1 \le s \le 2m + 1$, then $j := 3m + 2$ has $B_0$-multiplicity $p + 1$ modulo $q$, so Lemma 6.1(2) yields $b = kq + (3m + 2) \in B_0$ whose residue $r := b \bmod p$ has $B_0$-multiplicity $q + 1$. From $b \in B_0$ we get $k \in [0, 2m + 1] \cup [p, p + 2m + 1]$, so $k' := k \bmod p \in [0, 2m + 1]$, while (6.4) forces $r < (p + s)/2$ and $(r - (q - s)/2) \bmod p < (p + s)/2$, whence $r \in [0, m] \cup [2m + 2, 3m + 1]$ (as $s \le 2m + 1$). However, $2q = 3p + 1 \equiv 1 \pmod{p}$ and $2(3m + 2) = p + (2m + 1)$ yield $(2r) \bmod p = (2b) \bmod p = k' + 2m + 1 \in [2m + 1, 4m + 2]$, whereas $(2r) \bmod p$ equals $2r \in [0, 2m]$ for $r \in [0, m]$ and $2r - p \in [1, 2m - 1]$ for $r \in [2m + 2, 3m + 1]$, a contradiction.
+\item \emph{Pair $(p, q) = (7, 13)$.} Here $3s \le 11$ implies $s \in \{1, 3\}$. For $s = 1$ ($d_1 = 46, b_2 = 97, f = 142$), (6.4) at $r = 4$ gives $12 < 13$, contradicting Lemma 6.1(1). For $s = 3$ ($d_1 = 47, b_2 = 96, f = 142$), class $6 \bmod 13$ has $B_0$-multiplicity $8$, so Lemma 6.1(2) yields $b \in [0, 46] \cup [96, 142]$ with $b \equiv 6 \pmod{13}$ and $b \bmod 7 \in \{0, 1, 2\}$ (by (6.4)); yet $\{x \in B_0 : x \equiv 6 \pmod{13}\} = \{6, 19, 32, 45, 97, 110, 123, 136\}$ maps modulo $7$ onto $\{3, 4, 5, 6\}$, a contradiction.
+\end{itemize}
+\end{proof}
+
+Combining Propositions 4.5 and 6.3 yields:
+
+\begin{theorem}[{\normalfont\texttt{exceptional\_plus\_one\_exact}}]
+For all distinct primes $p, q$ whose ordered pair $(r, s) = (\min(p, q), \max(p, q))$ satisfies $r \ge 5$ and either $s = 3r - 2$ or $2s = 3r + 1$, we have $N(p, q) = (3r + 1)s/2 - 1$, with non-negative integer witnesses $x \in \mathbb{N}$ at $N = (3r + 1)s/2 - 1$.
+\end{theorem}
+
+\section{The Unique Sporadic Threshold $N(7, 13) = 143$ and Global Synthesis}
+
+\subsection{Sharp analysis of $\{p, q\} = \{7, 13\}$}
+
+\begin{theorem}[{\normalfont\texttt{sporadic\_7\_13\_exact}}]
+We have $N(7, 13) = N(13, 7) = 143$, and every $A \in \mathcal{F}_{7, 13}(143)$ admits a non-negative integer witness $x \in \mathbb{N}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound at $N = 144$.} Define the explicit $91$-element subset of $[0, 144]$:
+\begin{equation}\tag{7.1}
+A^* := \bigl([0, 45] \setminus \{1, 35, 44\}\bigr) \cup \{48, 96\} \cup [98, 142] \cup \{144\}.
+\end{equation}
+
+Clearly $0 \in A^* \subseteq [0, 144]$ and $|A^*| = (46 - 3) + 2 + 45 + 1 = 91 = 7 \cdot 13$. Direct residue tabulation shows that every class $r \in [0, 6]$ modulo $7$ contains exactly $13$ elements of $A^*$ (indeed $[0, 45]$ has $7$ on $[0, 3]$ and $6$ on $[4, 6]$; subtracting $\{1, 35, 44\} \equiv \{1, 0, 2\}$ leaves $7$ on $\{3\}$ and $6$ on $\{0, 1, 2, 4, 5, 6\}$; $[98, 142]$ starts at $98 \equiv 0$ of length $45$, adding $7$ on $[0, 2]$ and $6$ on $[3, 6]$ to reach $13$ on $[0, 3]$ and $12$ on $[4, 6]$; finally $\{48, 96, 144\} \equiv \{6, 5, 4\} \pmod{7}$ brings $[4, 6]$ to $13$) and every class $r \in [0, 12]$ modulo $13$ contains exactly $7$ elements of $A^*$ ($[0, 45]$ has $4$ on $[0, 6]$ and $3$ on $[7, 12]$; subtracting $\{1, 35, 44\} \equiv \{1, 9, 5\}$ gives $4$ on $\{0, 2, 3, 4, 6\}$, $3$ on $\{1, 5, 7, 8, 10, 11, 12\}$, $2$ on $\{9\}$; $[98, 142]$ starts at $98 \equiv 7$ of length $45$, adding $4$ on $[7, 12]$ and $3$ on $[0, 6]$ to reach $7$ on $[0, 12] \setminus \{1, 5, 9\}$ and $6$ on $\{1, 5, 9\}$; finally $\{48, 96, 144\} \equiv \{9, 5, 1\} \pmod{13}$ brings $\{1, 5, 9\}$ to $7$). Thus $A^* \in \mathcal{F}_{7, 13}(144)$.
+
+Next, we verify that $D_+(A^*) = [1, 144] \setminus \{47, 49, 143\}$. To check $47, 49, 143 \notin D_+(A^*)$: $143 = b - a$ with $a, b \in [0, 144]$ requires $(a, b) \in \{(0, 143), (1, 144)\}$, excluded as $1, 143 \notin A^*$; for $d \in \{47, 49\}$, no pair in $[0, 45]$ or $[98, 144]$ has difference $d$ (as $45 < 47$ and $144 - 98 = 46 < 47$), while $48 - 47 = 1 \notin A^*$, $48 - 49 < 0$, $48 + 47 = 95 \notin A^*$, $48 + 49 = 97 \notin A^*$, $96 - 47 = 49 \notin A^*$, $96 - 49 = 47 \notin A^*$, $96 + 47 = 143 \notin A^*$, $96 + 49 = 145 > 144$, and $[98, 144] - [0, 45] \subseteq [53, 144]$ omits $47, 49$. Conversely: $[1, 44]$ occurs inside $[98, 142]$; $45 = 45 - 0$; $46 = 144 - 98$; $48 = 48 - 0$; $50 = 98 - 48$; $51 = 99 - 48$; $52 = 100 - 48$; $[53, 97] = [98, 142] - 45$; $[98, 142] = [98, 142] - 0$; and $144 = 144 - 0$ (note $96 - 48 = 48$ and $144 - 96 = 48$ too). Thus $\mathbb{N} \setminus (A^* - A^*) = \{47, 49, 143\} \cup [145, \infty)$.
+
+Finally, $|\Delta_{A^*}(x)| \ne 1$ for every $x \in \mathbb{Z}$ (the top gap $143$ combining with $\{47, 49\}$ at isolated transition points): $\Delta_{A^*}(x) = \emptyset$ for $x \in \{0\} \cup [2, 46] \cup \{48, 96\} \cup [98, 142] \cup \{144\}$ (since $1, 143 \notin A^*$ avoids $48 - 1 = 47$, $143 - 96 = 47$, and $144 - 1 = 143$); and $\Delta_{A^*}(x)$ contains two distinct elements of $A^*$ for all remaining $x$, namely $(142, 144)$ for $x \le -3$, $(45, 144)$ for $x = -2$, $(48, 142)$ for $x \in \{-1, 95\}$, $(48, 144)$ for $x \in \{1, 97\}$, $(0, 96)$ for $x \in \{47, 143\}$, $(0, 2)$ for $x \in \{49, 145\}$, $(3, 99)$ for $x = 50$, $(x + 47, x + 49)$ for $x \in [51, 93]$ (both in $[98, 142]$), $(45, 141)$ for $x = 94$, $(0, 3)$ for $x = 146$, and $(0, 2)$ for $x \ge 147$. Thus $A^*$ fails the unique overlap property for every $x \in \mathbb{Z}$.
+
+\emph{Lower bound at $N = 143$.} Let $A \in \mathcal{F}_{7, 13}(143)$. If $143 \notin A$, then $A \in \mathcal{F}_{7, 13}(142)$ and Proposition 6.3 concludes. Assume $143 \in A$ and suppose for contradiction that $A$ fails the strengthened unique overlap property. Applying Lemma 2.3 with $m = 144$ and $m' = \lfloor 144/(2u) \rfloor$ places every $u \in [1, 143] \setminus D_+(A)$ in $[46, 53] \cup [91, 143]$ (as $m' = 0$ gives $u \ge 91$, $m' = 1$ gives $46 \le u \le 53$, and $m' \ge 2$ conflicts with $m' u \le 53$ and $(m' + 1)u \ge 91$).
+
+\emph{Step 1: $53 \in D_+(A)$.} Suppose $53 \notin D_+(A)$. Decomposing $[0, 143]$ modulo $53$ into $38$ three-chains $\{r, r + 53, r + 106\}$ ($0 \le r \le 37$) and $15$ two-chains $\{r, r + 53\}$ ($38 \le r \le 52$) yields total capacity $2 \cdot 38 + 15 = 91 = |A|$, so zero slack forces $[0, 37] \cup [106, 143] \subseteq A$, $A \cap [53, 90] = \emptyset$, and $|A \cap \{r, r + 53\}| = 1$ for every $38 \le r \le 52$. Write $y_r := \mathbf{1}_A(r + 53) \in \{0, 1\}$ ($38 \le r \le 52$). In $[0, 37] \cup [106, 143]$, the modulo-$13$ multiplicity equals $6$ for $j \in \{0\} \cup [2, 11]$ and $5$ for $j \in \{1, 12\}$. Because $53 \equiv 1 \pmod{13}$ and $[38, 52]$ covers $12$ twice ($38, 51$), $0$ twice ($39, 52$), and each $j \in [1, 11]$ once ($39 + j$), imposing total multiplicity $7$ in each class modulo $13$ yields $y_{39} + y_{52} = 1 + y_{40}$, $y_{40} = y_{41} = \ldots = y_{50} = y_{38} + y_{51}$, and $2 - (y_{38} + y_{51}) + y_{50} = 2$. Hence there exists $c \in \{0, 1\}$ with $y_{40} = \ldots = y_{50} = c$, $y_{38} + y_{51} = c$, and $y_{39} + y_{52} = c + 1$. Now count class $1 \bmod 7$ in $A$: $[0, 37]$ contains $6$ elements congruent to $1 \bmod 7$ and $[106, 143]$ contains $6$ more; if $c = 0$, then $43, 50 \in [40, 50] \subseteq A$ add $2$ more ($43 \equiv 50 \equiv 1 \pmod{7}$); if $c = 1$, then $92 = 39 + 53 \in A$ (as $y_{39} = y_{52} = 1$) and $99 = 46 + 53 \in A$ (as $y_{46} = 1$) add $2$ more ($92 \equiv 99 \equiv 1 \pmod{7}$). In both cases $|\{x \in A : x \equiv 1 \pmod{7}\}| \ge 14 > 13$, a contradiction. Thus $53 \in D_+(A)$.
+
+Let $d_1$ be the least missing difference of $A$ (Lemma 2.2), so $46 \le d_1 \le 52$, and let $d_2 \in [d_1, 52]$ be the largest missing difference in $[46, 52]$. Set $k_{\min} := 38 + 2d_1 = 2 \cdot 91 + 2d_1 - 144$; by Lemma 3.4, $[1, k_{\min} - 1] \setminus D_+(A) \subseteq [d_1, d_2]$.
+
+\emph{Step 2: $d_2 \le 51$.} Suppose $d_2 = 52$, so $52 \notin D_+(A)$. For every $r \in [1, 12]$, the elements of $[0, 143]$ congruent to $r \pmod{13}$ partition into three $52$-three-chains $\{r, r + 52, r + 104\}$, $\{r + 13, r + 65, r + 117\}$, $\{r + 26, r + 78, r + 130\}$ and one $52$-pair $\{r + 39, r + 91\}$, of total capacity $2 + 2 + 2 + 1 = 7 = |\{x \in A : x \equiv r \pmod{13}\}|$. Zero slack forces $\{r, r + 13, r + 26, r + 104, r + 117, r + 130\} \subseteq A$, $\{r + 52, r + 65, r + 78\} \cap A = \emptyset$, and $|A \cap \{r + 39, r + 91\}| = 1$ for all $1 \le r \le 12$.
+\begin{itemize}
+\item If $d_1 = 52$, Corollary 3.6(1) forces $A \cap [40, 103] = \emptyset$, contradicting $40 \in A \text{ or } 92 \in A$ (from $r = 1$).
+\item If $d_1 = 46$, then $A \subseteq [0, 45] \cup [98, 143]$ (on $r = 0$: $52 = 0 + 52$, $65 = 111 - 46$, $78 = 32 + 46$, $91 = 143 - 52$ are all excluded; on $1 \le r \le 12$: $r + 39$ for $r \ge 7$ has $r + 39 - 46 = r - 7 \in A$ and $r + 91$ for $r \le 6$ has $r + 91 + 46 = (r + 7) + 130 \in A$, with $143 \in A$ at $r = 6$). Yet $[0, 45] \cup [98, 143]$ contains only $6 + 6 = 12 < 13$ integers congruent to $4 \bmod 7$, a contradiction.
+\item If $47 \le d_1 \le 51$, then $[66, 77] \cap A = \emptyset$ has length $12 > \Delta = 52 - d_1$, so Corollary 3.6(2) with $z_0 = 66$ yields $A \cap [144 - d_1 - 52, d_1 + 51] \supseteq A \cap [45, 98] = \emptyset$, giving $A \subseteq [0, 44] \cup [99, 143]$ of size $90 < 91$, absurd.
+\end{itemize}
+
+\emph{Step 3: Clearing $[144 - d_1 - d_2, d_1 + d_2 - 1]$ for $46 \le d_1 \le d_2 \le 51$.} If $d_1 = d_2$, Corollary 3.6(1) applies directly. If $d_1 < d_2$, set $a_1 := 52 - d_1 \in [2, 6]$ (since $d_1 \le 50$) and consider the window $W := \{v \in [0, 143] : v \bmod 13 < a_1 \text{ or } v \bmod 13 \ge 13 - a_1\}$. Just as in Proposition 3.2, $W$ is partitioned into the $8a_1$ pairs $\{13k + t, 13k + t + d_1\}$ ($0 \le k \le 7$, $0 \le t < a_1$) and the singleton set $S := \{13k + t : 8 \le k \le 10,\ 0 \le t < a_1\} \cup \{13k + (13 - a_1 + t) : 0 \le k \le 2,\ 0 \le t < a_1\} \cup \{143\}$ of size $6a_1 + 1$. Since $|A \cap W| = 14a_1$ and $|S| + 8a_1 = 14a_1 + 1$, the total slack is at most $1$, so at most one element of $S$ can fail to lie in $A$. In particular, between the two disjoint subsets $B_1 := [117, 117 + a_1 - 1]$ ($k = 9$) and $B_2 := [26 - a_1, 25]$ ($k = 1$) of $S$, at least one is completely contained in $A$. Because $\Delta = d_2 - d_1 < 52 - d_1 = a_1$ (as $d_2 \le 51$): if $B_1 \subseteq A$, then $[117 - d_2, 117 - d_2 + \Delta - 1]$ is disjoint from $A$ (since $d_2 \notin D_+(A)$) and Corollary 3.6(2) with $z_0 = 117 - d_2$ clears $[144 - d_1 - d_2, d_1 + d_2 - 1]$; if $B_2 \subseteq A$, then $[26 - a_1 + d_2, 26 - a_1 + d_2 + \Delta - 1]$ is disjoint from $A$ and Corollary 3.6(2) with $z_0 = 26 - a_1 + d_2$ clears $[144 - d_1 - d_2, d_1 + d_2 - 1]$.
+
+\emph{Step 4: Elimination of all remaining pairs $(d_1, d_2)$ with $46 \le d_1 \le d_2 \le 51$.} If $d_1 + d_2 \ge 99$, Step 3 yields $A \subseteq [0, 44] \cup [99, 143]$, giving $|A| \le 90 < 91$. Thus $d_1 + d_2 \le 98$, which leaves six cases:
+\begin{enumerate}
+\item \emph{$d_1 = 46$ ($46 \le d_2 \le 51$):} Step 3 gives $A \subseteq [0, 51] \cup [92, 143]$. The integers in $[0, 51] \cup [92, 143]$ congruent to $4 \bmod 7$ consist of $5$ in $[6, 45]$, $6$ in $[98, 143]$, and $\{4, 46, 95\}$. Since $0 \in A$ and $46 \notin D_+(A)$, $46 \notin A$. Moreover, $4$ and $95$ cannot both lie in $A$: if $4, 95 \in A$, then $50 = 4 + 46 \notin A$ and $141 = 95 + 46 \notin A$, confining $\{x \in A : x \equiv 11 \pmod{13}\}$ to $\{11, 24, 37, 102, 115, 128\}$ of size $6 < 7$. Hence $|\{x \in A : x \equiv 4 \pmod{7}\}| \le 5 + 6 + 1 = 12 < 13$, contradiction.
+\item \emph{$d_1 = 47$ ($47 \le d_2 \le 51$):} Step 3 gives $A \subseteq [0, 49] \cup [94, 143]$. Since $0, 143 \in A$ and $47 \notin D_+(A)$, we have $47 \notin A$ and $96 \notin A$. As $48, 49, 94, 95 \not\equiv 5 \pmod{7}$, every $x \in A$ with $x \equiv 5 \pmod{7}$ lies in $[0, 46] \cup [97, 143]$, which contains only $6 + 6 = 12 < 13$ such integers, contradiction.
+\item \emph{$(d_1, d_2) = (48, 48)$:} Step 3 gives $A \subseteq [0, 47] \cup [96, 143]$, and $[1, 133] \setminus D_+(A) = \{48\}$. Because $|A| = 91$ is odd, we cannot have $r \in A \iff r + 96 \in A$ for all $0 \le r < 48$ (which would make $|A| = 2|A \cap [0, 47]|$ even). Choose $r \in [0, 47]$ with $|A \cap \{r, r + 96\}| = 1$, and let $a_0$ be that unique element of $A \cap \{r, r + 96\}$. Taking $x := r + 48 \in \mathbb{N}$ gives $|x - a_0| = 48 \notin D_+(A)$, while every $a \in A \setminus \{a_0\}$ satisfies $|x - a| \ne 48$ (as $x - 48 = r$ and $x + 48 = r + 96$) and $|x - a| \le \max(r + 48, 143 - (r + 48)) \le 95 < 134$, so $x - a \in A - A$---contradicting our assumption that $A$ fails the strengthened unique overlap property.
+\item \emph{$(d_1, d_2) = (48, 49)$:} Step 3 gives $A \subseteq [0, 46] \cup [97, 143]$, in which no two elements differ by $47$ (as $46 < 47$ and $97 - 46 = 51 > 47$), contradicting $47 \in D_+(A)$ (minimality of $d_1 = 48$).
+\item \emph{$(d_1, d_2) = (48, 50)$ or $(49, 49)$:} Step 3 gives $A \subseteq [0, 45] \cup [98, 143]$, which holds only $6 + 6 = 12 < 13$ elements congruent to $4 \bmod 7$, contradiction.
+\end{enumerate}
+
+Every case is eliminated, proving $N(7, 13) = 143$ and (by symmetry) $N(13, 7) = 143$.
+\end{proof}
+
+\subsection{Proof of Theorem 1.2, Corollary 1.3, and Proposition 1.4}
+
+\begin{proof}[Proof of Theorem 1.2, Corollary 1.3, and Proposition 1.4]
+Let $p$ and $q$ be distinct primes. Since $\mathcal{F}_{p, q}(N) = \mathcal{F}_{q, p}(N)$ and $N(p, q) = N(q, p)$, we may assume $p < q$, so $(r, s) = (p, q)$. By monotonicity ($\mathcal{F}_{p, q}(N_1) \subseteq \mathcal{F}_{p, q}(N_2)$ for $N_1 \le N_2$), it suffices to verify that every $A \in \mathcal{F}_{p, q}(N(p, q))$ satisfies the strengthened unique overlap property with $x \in \mathbb{N}$ (which implies the unique overlap property with $x \in \mathbb{Z}$) and that there exists $A \in \mathcal{F}_{p, q}(N(p, q) + 1)$ failing the unique overlap property for every $x \in \mathbb{Z}$ (which implies failure for every $x \in \mathbb{N}$).
+\begin{itemize}
+\item If $p = 2$, this is Theorem 2.4 ($N(2, q) = 3q - 1$).
+\item If $p = 3$, this is Theorem 4.1 ($N(3, q) = 5q - 2$).
+\item If $(p, q) = (7, 13)$, this is Theorem 7.1 ($N(7, 13) = 143$).
+\item If $p \ge 5$ and either $q = 3p - 2$ or $2q = 3p + 1$, this is Theorem 6.4 ($N(p, q) = (3p + 1)q/2 - 1$, combining Propositions 6.3 and 4.5).
+\item For all remaining primes $5 \le p < q$, this is Theorem 5.9 ($N(p, q) = (3p + 1)q/2 - 2$, combining Theorems 3.7 and 5.8).
+\end{itemize}
+
+This proves both Theorem 1.2 and Corollary 1.3; Proposition 1.4 then follows from Lemma 2.1(3) because $|A| = pq \ge 6 \ge 2$ for every $A \in \mathcal{F}_{p, q}(N)$.
+\end{proof}
+
+\subsection{Summary tables of exact thresholds and explicit witnesses}
+Table~\ref{tab:small-pairs} records the exact threshold $N(p, q)$, its arithmetic regime (together with its offset $N(p, q) - ((3p + 1)q/2 - 2) \in \{0, 1, 2\}$ from the generic odd-prime baseline for $p \ge 5$), and the missing difference set $[1, N(p, q) + 1] \setminus D_+(A)$ of our certified counterexample at $N(p, q) + 1$ for all ordered prime pairs $p < q \le 19$. Table~\ref{tab:22-pairs} lists all $22$ small generic prime pairs of Lemma 5.2 together with their odd puncture sizes $s$, exact thresholds $N(p, q)$, and verified quotient vectors $[m_0, \ldots, m_{s - 1}]$. Table~\ref{tab:c2-lines} summarizes the nine boundary affine lines $2(q - p) = p \pm d_2$ discharged by the parity-split Hall certificate {\normalfont\texttt{C2}} of Proposition 5.7.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact interval threshold $N(p, q)$ and sharp counterexample gap set $[1, N(p, q) + 1] \setminus D_+(A)$ for all ordered prime pairs $2 \le p < q \le 19$.}
+\label{tab:small-pairs}
+\footnotesize
+\begin{tabular}{@{}rrrll@{}}
+\toprule
+$(p, q)$ & $pq$ & $N(p, q)$ & Regime & Counterexample gaps at $N(p, q) + 1$ \\
+\midrule
+$(2, 3)$ & $6$ & $8$ & Even ($3q - 1$) & $\{3, 4\}$ \\
+$(2, 5)$ & $10$ & $14$ & Even ($3q - 1$) & $\{5, 6\}$ \\
+$(2, 7)$ & $14$ & $20$ & Even ($3q - 1$) & $\{7, 8\}$ \\
+$(2, 11)$ & $22$ & $32$ & Even ($3q - 1$) & $\{11, 12\}$ \\
+$(2, 13)$ & $26$ & $38$ & Even ($3q - 1$) & $\{13, 14\}$ \\
+$(2, 17)$ & $34$ & $50$ & Even ($3q - 1$) & $\{17, 18\}$ \\
+$(2, 19)$ & $38$ & $56$ & Even ($3q - 1$) & $\{19, 20\}$ \\
+$(3, 5)$ & $15$ & $23$ & Generic ($p = 3$, $5q - 2$) & $\{5, 15\}$ \\
+$(3, 7)$ & $21$ & $33$ & Generic ($p = 3$, $5q - 2$) & $\{7, 21\}$ \\
+$(3, 11)$ & $33$ & $53$ & Generic ($p = 3$, $5q - 2$) & $\{11, 33\}$ \\
+$(3, 13)$ & $39$ & $63$ & Generic ($p = 3$, $5q - 2$) & $\{13, 39\}$ \\
+$(3, 17)$ & $51$ & $83$ & Generic ($p = 3$, $5q - 2$) & $\{17, 51\}$ \\
+$(3, 19)$ & $57$ & $93$ & Generic ($p = 3$, $5q - 2$) & $\{19, 57\}$ \\
+$(5, 7)$ & $35$ & $54$ & Generic ($F_1$, $+0$) & $\{18, 19, 20\}$ ($s = 1$) \\
+$(5, 11)$ & $55$ & $86$ & Generic ($F_0$, $+0$) & $\{29, 30\}$ ($s = 3$) \\
+$(5, 13)$ & $65$ & $103$ & Exceptional $E_1$ ($+1$) & $[34, 37]$ ($s = 3$) \\
+$(5, 17)$ & $85$ & $134$ & Generic ($q > 3p$, $+0$) & $\{45, 46\}$ ($s = 5$) \\
+$(5, 19)$ & $95$ & $150$ & Generic ($q > 3p$, $+0$) & $\{50, 51, 52\}$ ($s = 5$) \\
+$(7, 11)$ & $77$ & $120$ & Exceptional $E_2$ ($+1$) & $\{40, 41, 42\}$ ($s = 3$) \\
+$(7, 13)$ & $91$ & $143$ & Sporadic ($+2$) & $\{47, 49, 143\}$ (4-chain) \\
+$(7, 17)$ & $119$ & $185$ & Generic (Hall, $+0$) & $\{62, 63\}$ ($s = 5$) \\
+$(7, 19)$ & $133$ & $208$ & Exceptional $E_1$ ($+1$) & $[69, 72]$ ($s = 5$) \\
+$(11, 13)$ & $143$ & $219$ & Generic ($F_1$, $+0$) & $\{73, 74, 75\}$ ($s = 3$) \\
+$(11, 17)$ & $187$ & $288$ & Exceptional $E_2$ ($+1$) & $\{96, 97, 98\}$ ($s = 5$) \\
+$(11, 19)$ & $209$ & $321$ & Generic (Table~\ref{tab:22-pairs}, $+0$) & $\{107, 108, 109\}$ ($s = 5$) \\
+$(13, 17)$ & $221$ & $338$ & Generic ($F_2$, $+0$) & $\{112, 113, 114, 115, 116\}$ ($s = 3$) \\
+$(13, 19)$ & $247$ & $378$ & Generic ($F_0$, $+0$) & $\{125, 126, 127, 128, 129, 130\}$ ($s = 3$) \\
+$(17, 19)$ & $323$ & $492$ & Generic ($F_0$, $+0$) & $[162, 170]$ ($s = 1$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit puncture parameters $(s, [m_0, \ldots, m_{s - 1}])$ certifying $N(p, q) = (3p + 1)q/2 - 2$ for the $22$ small generic prime pairs of Lemma~5.2.}
+\label{tab:22-pairs}
+\footnotesize
+\begin{tabular}{@{}rrrr>{\raggedright\arraybackslash}p{4.05in}@{}}
+\toprule
+$(p, q)$ & $N(p, q)$ & $s$ & $d$ & Verified quotient list $[m_0, \ldots, m_{s - 1}]$ \\
+\midrule
+$(11, 19)$ & $321$ & $5$ & $107$ & {\ttfamily [2, 2, 2, 1, 0]} \\
+$(17, 29)$ & $752$ & $7$ & $250$ & {\ttfamily [2, 2, 2, 2, 2, 1, 0]} \\
+$(19, 31)$ & $897$ & $7$ & $298$ & {\ttfamily [1, 7, 3, 2, 5, 2, 2]} \\
+$(23, 31)$ & $1083$ & $5$ & $359$ & {\ttfamily [0, 7, 1, 7, 1]} \\
+$(23, 37)$ & $1293$ & $7$ & $429$ & {\ttfamily [1, 9, 7, 4, 2, 2, 2]} \\
+$(29, 37)$ & $1626$ & $5$ & $539$ & {\ttfamily [2, 9, 7, 5, 12]} \\
+$(29, 41)$ & $1802$ & $7$ & $598$ & {\ttfamily [1, 6, 1, 6, 1, 2, 3]} \\
+$(31, 41)$ & $1925$ & $7$ & $639$ & {\ttfamily [11, 11, 6, 6, 1, 1, 1]} \\
+$(31, 43)$ & $2019$ & $7$ & $670$ & {\ttfamily [0, 1, 1, 1, 1, 1, 1]} \\
+$(37, 61)$ & $3414$ & $13$ & $1135$ & {\ttfamily [1, 7, 3, 2, 5, 2, 5, 2, 5, 2, 5, 2, 2]} \\
+$(41, 53)$ & $3284$ & $7$ & $1090$ & {\ttfamily [5, 5, 5, 5, 5, 3, 1]} \\
+$(43, 59)$ & $3833$ & $9$ & $1273$ & {\ttfamily [4, 8, 1, 1, 4, 9, 1, 1, 1]} \\
+$(43, 61)$ & $3963$ & $9$ & $1316$ & {\ttfamily [1, 6, 6, 1, 1, 8, 3, 1, 3]} \\
+$(43, 67)$ & $4353$ & $13$ & $1447$ & {\ttfamily [1, 17, 1, 6, 7, 8, 4, 8, 6, 4, 4, 4, 2]} \\
+$(47, 67)$ & $4755$ & $11$ & $1580$ & {\ttfamily [6, 7, 8, 8, 1, 1, 3, 3, 8, 8, 3]} \\
+$(47, 73)$ & $5181$ & $13$ & $1722$ & {\ttfamily [8, 1, 1, 6, 10, 15, 8, 6, 6, 6, 6, 4, 2]} \\
+$(53, 73)$ & $5838$ & $11$ & $1940$ & {\ttfamily [0, 9, 4, 1, 4, 1, 1, 1, 1, 14, 1]} \\
+$(59, 67)$ & $5961$ & $5$ & $1979$ & {\ttfamily [11, 11, 11, 7, 3]} \\
+$(67, 103)$ & $10401$ & $19$ & $3460$ & {\ttfamily [3, 10, 10, 1, 1, 8, 10, 14, 12, 10, 10, 10, 10, 8, 6, 6, 7, 6, 4]} \\
+$(71, 79)$ & $8451$ & $5$ & $2807$ & {\ttfamily [0, 22, 4, 22, 4]} \\
+$(71, 109)$ & $11661$ & $19$ & $3879$ & {\ttfamily [3, 3, 10, 1, 10, 10, 8, 14, 12, 12, 12, 10, 10, 8, 8, 8, 6, 6, 4]} \\
+$(83, 127)$ & $15873$ & $23$ & $5282$ & {\ttfamily [1, 3, 1, 3, 1, 1, 14, 1, 10, 13, 12, 8, 14, 12, 10, 8, 25, 10, 8, 6, 10, 6, 4]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{The nine boundary lines $2(q - p) - p = \sigma$ ($p + 8 \le q < 2p$) covered by the parity-split certificate {\normalfont\texttt{C2}} of Proposition~5.7.}
+\label{tab:c2-lines}
+\footnotesize
+\begin{tabular}{@{}rrl>{\raggedright\arraybackslash}p{4.30in}@{}}
+\toprule
+$\sigma$ & $d_2 = |\sigma|$ & {\normalfont\texttt{C2}} threshold & Prime pairs below threshold ($p + 8 \le q < 2p$) \\
+\midrule
+$-13$ & $13$ & $p \ge 95$ & $(29, 37), (53, 73)$ (Table~\ref{tab:22-pairs}); $(73, 103), (89, 127)$ ($F_0$) \\
+$-11$ & $11$ & $p \ge 37$ & $(31, 41)$ (Table~\ref{tab:22-pairs}) \\
+$-7$ & $7$ & $p \ge 57$ & $(23, 31), (31, 43), (43, 61), (47, 67)$ (Table~\ref{tab:22-pairs}) \\
+$+5$ & $5$ & $p \ge 85$ & $(11, 19), (19, 31), (23, 37), (43, 67), (47, 73), (67, 103), (71, 109), (83, 127)$ (Table~\ref{tab:22-pairs}) \\
+$+7$ & $7$ & $p \ge 35$ & $(17, 29)$ (Table~\ref{tab:22-pairs}); $(13, 23), (29, 47)$ ($F_0$) \\
+$+11$ & $11$ & $p \ge 43$ & $(37, 61)$ (Table~\ref{tab:22-pairs}); $(17, 31), (41, 67)$ ($F_0$) \\
+$+13$ & $13$ & all $p$ ($s > h$) & none (discharged directly by $s > h$) \\
+$+17$ & $17$ & all $p$ ($s > h$) & none (discharged directly by $s > h$) \\
+$+19$ & $19$ & all $p$ ($s > h$) & none (discharged directly by $s > h$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{CovenMeyerowitz1999}
+E.~M. Coven and A.~Meyerowitz, \emph{Tiling the integers with translates of one finite set}, J. Algebra \textbf{212} (1999), no.~1, 161--174. \url{https://doi.org/10.1006/jabr.1998.7628}
+
+\bibitem{Hall1935}
+P.~Hall, \emph{On representatives of subsets}, J. London Math. Soc. \textbf{s1-10} (1935), no.~1, 26--30. \url{https://doi.org/10.1112/jlms/s1-10.37.26}
+
+\bibitem{Itay2023}
+Itay, \emph{Largest interval containing family of sets with an overlap property}, MathOverflow question 449542, June 25, 2023. \url{https://mathoverflow.net/questions/449542}
+
+\end{thebibliography}
+
+\end{document}

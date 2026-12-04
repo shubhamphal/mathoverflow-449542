@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow449542.hasUniqueOverlapPoint_iff_disjointTranslateCover",
+    "Mathoverflow449542.maxOverlapInterval_comm",
+    "Mathoverflow449542.itay_example_unique_overlap",
+    "Mathoverflow449542.even_prime_exact",
+    "Mathoverflow449542.odd_prime_universal_lower",
+    "Mathoverflow449542.three_prime_exact",
+    "Mathoverflow449542.exceptional_plus_one_exact",
+    "Mathoverflow449542.sporadic_7_13_exact",
+    "Mathoverflow449542.generic_odd_prime_exact",
+    "Mathoverflow449542.mathoverflow_449542",
+    "Mathoverflow449542.mathoverflow_449542_nat",
+    "Mathoverflow449542.mathoverflow_449542_disjoint_translate"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,234 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-449542"
+  description: >
+    Complete Lean 4 and Mathlib formalization resolving MathOverflow question 449542
+    ("Largest interval containing family of sets with an overlap property", posed by Itay on
+    June 25, 2023) in closed form across all distinct primes p and q. Writing r = min(p, q) and
+    s = max(p, q), we prove that the largest natural number N(p, q) such that every subset A of
+    {0, ..., N} of cardinality p * q containing 0 and uniformly distributed modulo p and modulo q
+    admits an integer x and a unique a_0 in A with x - a in A - A for all a in A \ {a_0} equals
+    3 * s - 1 when r = 2, 143 for the unique sporadic pair (r, s) = (7, 13),
+    (3 * r + 1) * s / 2 - 1 along both infinite exceptional families r >= 5 with s = 3 * r - 2 or
+    2 * s = 3 * r + 1, and (3 * r + 1) * s / 2 - 2 for all remaining distinct prime pairs, with
+    matching non-negative integer witnesses and the disjoint-translate cover equivalence.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+  msc2020:
+    - "11B13"
+    - "05D15"
+    - "11A07"
+    - "11B75"
+
+sources:
+  - title: "Exact Interval Threshold for Uniformly Distributed Prime-Product Sets with the Unique Overlap Property"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_449542.pdf"
+    relationship: "other"
+    note: >
+      Accompanying self-contained 24-page AMS paper (LaTeX source at
+      paper/mathoverflow_449542.tex) proving the complete four-regime closed-form threshold
+      N(p, q) for all distinct primes p and q and mapping all 18 public declarations in
+      Mathoverflow449542.lean.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Largest interval containing family of sets with an overlap property"
+    authors:
+      - "Itay"
+    type: "web"
+    location: "https://mathoverflow.net/questions/449542"
+    relationship: "background"
+    note: >
+      MathOverflow question 449542 (posed June 25, 2023), asking for the largest interval endpoint
+      N(p, q) for distinct primes p and q and illustrating the unique overlap property for
+      (p, q) = (2, 3) with A = {0, 4, 5, 9, 11, 16}.
+  - title: "Tiling the integers with translates of one finite set"
+    authors:
+      - "Ethan M. Coven"
+      - "Aaron Meyerowitz"
+    type: "paper"
+    location: "https://doi.org/10.1006/jabr.1998.7628"
+    relationship: "background"
+    note: >
+      Journal of Algebra 212 (1999), no. 1, 161-174; background on finite subsets of the integers
+      uniformly distributed modulo distinct primes via prime cyclotomic mask divisors.
+  - title: "On representatives of subsets"
+    authors:
+      - "P. Hall"
+    type: "paper"
+    location: "https://doi.org/10.1112/jlms/s1-10.37.26"
+    relationship: "background"
+    note: >
+      Journal of the London Mathematical Society s1-10 (1935), no. 1, 26-30; Hall's marriage
+      theorem (via Mathlib.Combinatorics.Hall.Finite) used for the residue puncture matchings in
+      the generic odd-prime regime 5 <= p < q < 3 * p.
+
+status:
+  scope: >
+    Complete proofs of all 12 exported theorems in namespace Mathoverflow449542: the equivalence
+    between the unique overlap property and the unique disjoint-translate covering property for
+    |A| >= 2, symmetry of N(p, q), and Itay's (2, 3) example {0, 4, 5, 9, 11, 16}
+    (hasUniqueOverlapPoint_iff_disjointTranslateCover, maxOverlapInterval_comm,
+    itay_example_unique_overlap); the exact even-prime threshold N(2, q) = 3 * q - 1, the
+    universal odd-prime lower bound N(p, q) >= (3 * p + 1) * q / 2 - 2 with non-negative integer
+    witnesses, and the exact r = 3 threshold N(3, q) = 5 * q - 2 (even_prime_exact,
+    odd_prime_universal_lower, three_prime_exact); the exact +1 exceptional classification along
+    s = 3 * r - 2 and 2 * s = 3 * r + 1 for r >= 5, the unique sporadic +2 classification
+    N(7, 13) = N(13, 7) = 143, and the generic odd-prime classification (3 * r + 1) * s / 2 - 2
+    (exceptional_plus_one_exact, sporadic_7_13_exact, generic_odd_prime_exact); and the global
+    IsGreatest classifications for Int witnesses, Nat witnesses, and disjoint-translate covers
+    across all distinct primes p and q (mathoverflow_449542, mathoverflow_449542_nat,
+    mathoverflow_449542_disjoint_translate).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind proving and verification pipeline"
+      tool_setup: >
+        Gemini system performing proof construction, Lean 4 formalization against Mathlib, kernel
+        and axiom verification, comparator checking, and AMS paper preparation.
+      scope: >
+        Residue-chain capacity and even-prime classification, zero-slack modular window rigidity
+        and middle-band step clearing for the universal odd-prime lower bound, punctured two-block
+        counterexample engine with six explicit algebraic puncture families, 22 small-pair
+        certificates, and prime-circle Hall occupancy certificates, lockstep four-chain completion
+        for the two infinite +1 families, slack-one and four-chain analysis of the sporadic pair
+        (7, 13), Lean 4 formalization in Mathoverflow449542.lean, and companion exposition
+        paper/mathoverflow_449542.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >
+    Verified statement fidelity of IsUniformPrimeSet, HasUniqueOverlapPoint,
+    HasUniqueNatOverlapPoint, HasUniqueDisjointTranslateCover, and maxOverlapInterval against
+    MathOverflow question 449542, checked zero-sorry and standard-axiom-only compilation under
+    mathlibStandardSet linters, verified Challenge.lean against Solution.lean with comparator, and
+    checked declaration and proof alignment with paper/mathoverflow_449542.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Mathoverflow449542.lean"
+    description: >
+      Self-contained definitions and complete proofs of the four-regime exact interval threshold
+      N(p, q) for all distinct primes p and q, together with the strengthened Nat-witness and
+      disjoint-translate cover classifications.
+
+alignment:
+  definitions:
+    - source: "Section 1.1, eq. (1.2)"
+      lean: "Mathoverflow449542.IsUniformPrimeSet"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Admissible subset A of {0, ..., N} with 0 in A, |A| = p * q, and uniform residue counts modulo p and q."
+    - source: "Section 1.1"
+      lean: "Mathoverflow449542.HasUniqueOverlapPoint"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Existence of x : Int and a unique a_0 in A such that x - a in A - A for every a in A \\ {a_0}."
+    - source: "Section 1.2, Corollary 1.3"
+      lean: "Mathoverflow449542.HasUniqueNatOverlapPoint"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Strengthened unique overlap property requiring a non-negative integer witness x : Nat."
+    - source: "Section 1.2, Proposition 1.4"
+      lean: "Mathoverflow449542.HasUniqueDisjointTranslateCover"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Existence of x : Int and a unique shift t : Int with x in t + A and (t + A) disjoint from A."
+    - source: "Definition 1.1"
+      lean: "Mathoverflow449542.IsExceptionalPlusOnePair"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Ordered odd prime pair condition 5 <= r and (s = 3 * r - 2 or 2 * s = 3 * r + 1) for the two +1 families."
+    - source: "Definition 1.1, eq. (1.3)"
+      lean: "Mathoverflow449542.maxOverlapInterval"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Four-regime closed-form threshold N(p, q) in terms of r = min(p, q) and s = max(p, q)."
+  statements:
+    - source: "Proposition 1.4 and Lemma 2.1(3)"
+      lean: "Mathoverflow449542.hasUniqueOverlapPoint_iff_disjointTranslateCover"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Equivalence of HasUniqueOverlapPoint A and HasUniqueDisjointTranslateCover A for all finite A with |A| >= 2."
+    - source: "Section 1.2"
+      lean: "Mathoverflow449542.maxOverlapInterval_comm"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Symmetry maxOverlapInterval p q = maxOverlapInterval q p for all natural numbers p and q."
+    - source: "Section 1.1"
+      lean: "Mathoverflow449542.itay_example_unique_overlap"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Verification that Itay's set {0, 4, 5, 9, 11, 16} belongs to IsUniformPrimeSet 2 3 16 and satisfies HasUniqueOverlapPoint."
+    - source: "Theorem 2.4"
+      lean: "Mathoverflow449542.even_prime_exact"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Exact even-prime classification N(2, q) = 3 * q - 1 (with Nat witnesses at 3 * q - 1 and Int counterexamples at 3 * q) for every odd prime q."
+    - source: "Theorem 3.7"
+      lean: "Mathoverflow449542.odd_prime_universal_lower"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Universal odd-prime lower bound: every admissible A in [0, (3 * p + 1) * q / 2 - 2] satisfies HasUniqueNatOverlapPoint A for distinct odd primes 3 <= p < q."
+    - source: "Theorem 4.1"
+      lean: "Mathoverflow449542.three_prime_exact"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Exact r = 3 classification N(3, q) = 5 * q - 2 for every prime q >= 5."
+    - source: "Theorem 6.4"
+      lean: "Mathoverflow449542.exceptional_plus_one_exact"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Exact +1 threshold N(p, q) = (3 * r + 1) * s / 2 - 1 along both infinite exceptional families s = 3 * r - 2 and 2 * s = 3 * r + 1 (r >= 5)."
+    - source: "Theorem 7.1"
+      lean: "Mathoverflow449542.sporadic_7_13_exact"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Exact unique sporadic +2 threshold N(7, 13) = N(13, 7) = 143, with Nat witnesses at 143 and an explicit 91-element four-chain counterexample on [0, 144]."
+    - source: "Theorem 5.9"
+      lean: "Mathoverflow449542.generic_odd_prime_exact"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Exact generic odd-prime threshold N(p, q) = (3 * r + 1) * s / 2 - 2 for all remaining distinct odd prime pairs."
+    - source: "Theorem 1.2"
+      lean: "Mathoverflow449542.mathoverflow_449542"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Main theorem: for all distinct primes p and q, maxOverlapInterval p q is the greatest N such that every admissible A in [0, N] satisfies HasUniqueOverlapPoint A."
+    - source: "Corollary 1.3"
+      lean: "Mathoverflow449542.mathoverflow_449542_nat"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Strengthened classification: maxOverlapInterval p q is the greatest N such that every admissible A in [0, N] satisfies HasUniqueNatOverlapPoint A."
+    - source: "Proposition 1.4"
+      lean: "Mathoverflow449542.mathoverflow_449542_disjoint_translate"
+      module: "Mathoverflow449542"
+      status: "exact"
+      note: "Equivalent IsGreatest classification in terms of HasUniqueDisjointTranslateCover A for all distinct primes p and q."
